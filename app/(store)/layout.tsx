@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { listCategories } from "@/lib/services/categories";
+import { getCartItemCount } from "@/lib/services/cart";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
 
@@ -8,10 +9,11 @@ import { StoreFooter } from "@/components/store/StoreFooter";
 // <main> — nesting <main> elements is invalid HTML.
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [user, categories] = await Promise.all([getCurrentUser(), listCategories()]);
+  const cartCount = user ? await getCartItemCount(user.id) : 0;
 
   return (
     <div className="flex min-h-full flex-col">
-      <StoreHeader user={user} categories={categories} />
+      <StoreHeader user={user} categories={categories} cartCount={cartCount} />
       <div className="flex flex-1 flex-col">{children}</div>
       <StoreFooter />
     </div>

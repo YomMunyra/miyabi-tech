@@ -5,6 +5,7 @@ import { getProductBySlug } from "@/lib/services/products";
 import { formatPrice } from "@/lib/format";
 import { isPublicAsset } from "@/lib/image";
 import { stockStatus } from "@/lib/storefront";
+import { AddToCartButton } from "@/components/store/AddToCartButton";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -75,6 +76,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {product.description}
             </p>
           )}
+
+          <AddToCartButton productId={product.id} stock={product.stock} />
 
           <dl className="mt-8 grid max-w-sm grid-cols-1 gap-3 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
             <div className="flex justify-between gap-4">

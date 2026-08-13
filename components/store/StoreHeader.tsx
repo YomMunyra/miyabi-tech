@@ -16,9 +16,11 @@ const link =
 export function StoreHeader({
   user,
   categories,
+  cartCount = 0,
 }: {
   user: PublicUser | null;
   categories: CategorySummary[];
+  cartCount?: number;
 }) {
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
@@ -47,6 +49,14 @@ export function StoreHeader({
                       Admin
                     </Link>
                   )}
+                  <Link href="/cart" className={`${link} relative`}>
+                    Cart
+                    {cartCount > 0 && (
+                      <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-zinc-900 px-1 py-0.5 text-[10px] font-semibold leading-none text-white dark:bg-zinc-100 dark:text-zinc-900">
+                        {cartCount}
+                      </span>
+                    )}
+                  </Link>
                   <Link href="/account" className={link}>
                     Account
                   </Link>

@@ -39,7 +39,12 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // 4. Account area: must be signed in (except the login/register pages,
+  // 4. Cart area: must be signed in (cart is per-user in v1; §10/§17).
+  if (pathname.startsWith("/cart") && !session) {
+    return NextResponse.redirect(new URL(`/account/login?next=${encodeURIComponent(pathname)}`, request.url));
+  }
+
+  // 5. Account area: must be signed in (except the login/register pages,
   //    which are for signed-out users).
   if (pathname.startsWith("/account")) {
     const isAuthPage = pathname.startsWith("/account/login") || pathname.startsWith("/account/register");
@@ -55,5 +60,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/admin/:path*", "/api/:path*"],
+  matcher: ["/account/:path*", "/admin/:path*", "/api/:path*", "/cart/:path*"],
 };

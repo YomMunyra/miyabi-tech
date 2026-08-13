@@ -288,7 +288,7 @@ Phase order chosen so each phase lands on a working app:
    : product/category listing, filters/sort/search, product detail, admin CRUD for categories + products.
 5. **Phase 5 — Customer storefront** *(complete)*
    : home, nav/category browse, product cards, search, pagination, empty/loading/error states, responsive layout.
-6. **Phase 6 — Cart system**
+6. **Phase 6 — Cart system** *(complete)*
    : cart service + API, add/update/remove, totals, cart UI with quantity controls.
 7. **Phase 7 — Checkout & orders**
    : checkout form, address entry/book, transactional order creation, confirmation, order history/detail.
@@ -398,6 +398,26 @@ Commands run during this phase (all verified on this machine):
 - **Note on 404 status codes**: with a `loading.tsx` Suspense boundary, Next.js 16 streams the shell with HTTP 200 and applies the `notFound()` fallback client-side (`NEXT_HTTP_ERROR_FALLBACK;404`). The 404 UI renders correctly; the status is 200 for the initial HTML stream. This is App Router streaming behavior, not a Phase 5 bug.
 - **Root metadata** (`app/layout.tsx`) updated from the scaffold defaults to the real store title/description.
 
+## 16f. Phase 6 verification (all passed)
+
+| Command | Result |
+|---|---|
+| `npm run lint` | pass (1 rule fixed: derived-state sync in `QuantityStepper` moved from `useEffect` to the render-adjust pattern) |
+| `npm run typecheck` | pass |
+| `npm run test` (Vitest) | 12 files / 115 tests pass (added: 18 cart service integration tests on temp SQLite; existing 97 intact) |
+| `npm run build` | compiled; `/cart` + `GET/POST /api/cart` + `PATCH/DELETE /api/cart/[productId]` registered (19 routes + Proxy) |
+| Live E2E (dev server, curl harness) | 14/14 checks pass — signed-out `/api/cart` 401, signed-out `/cart` 307 → `/account/login`, CSRF login, empty cart, add 2 → re-add +1 (increments to 3), PATCH → 1, over-stock 409, DELETE without CSRF 403, DELETE empties cart, `/cart` 200 + empty state, forged `role`/`userId` payload 400, nonexistent product 404; product detail SSR includes AddToCart, header shows Cart link |
+| `npm run db:check` | still passes (10 categories / 20 products / 1 admin; E2E test users cleaned up) |
+
+### Phase 6 as-built notes
+
+- **Service** (`lib/services/cart.ts`): `getCart` returns computed lines/subtotal/itemCount/lineCount with money as `Prisma.Decimal` serialized to strings; `addToCart` creates the cart row on first add (unique-constraint race handled by falling back to the existing row); duplicate lines are impossible via `@@unique([cartId, productId])` — re-adding increments quantity. Every mutation re-validates product existence, `isActive` and stock server-side.
+- **Validation** (`lib/validation/cart.ts`): `.strict()` schemas — unknown keys such as a forged `role`/`userId` are rejected with 400, so the caller can never steer the cart toward another user or escalate privileges.
+- **API** (`app/api/cart/route.ts`, `app/api/cart/[productId]/route.ts`): CSRF + server-side `requireUser` on every mutating route; the user id is always read from the session, the product id from the URL, and queries are scoped to `cart.userId` — users cannot read or mutate each other's carts.
+- **Storefront**: `/cart` page with empty state + order summary; `CartManager` renders lines with a `QuantityStepper` (clamped `1..stock`), line totals and remove; every mutation `router.refresh()`s so server components re-render fresh totals and the header badge. `AddToCartButton` on the product detail page POSTs `/api/cart` with a fetched CSRF token and shows a sign-in prompt on 401.
+- **Header badge** (`StoreHeader`): `app/(store)/layout.tsx` fetches `getCartItemCount` for signed-in users and shows a count pill on the Cart link; refreshed on every page navigation/refresh.
+- **Gating** (`proxy.ts`): `/cart/*` requires a session, redirecting to `/account/login?next=/cart...` for signed-out users; the matcher now includes `/cart/:path*`.
+
 ## 17. Unknowns / Assumptions
 
 - **Cart for guests:** v1 requires login before adding to cart (registration is quick; avoids a second anonymous-cart system). If guest carts are required later, they can be added via an anonymous session cart keyed to a cookie.
@@ -496,5 +516,24 @@ Phase 5 completeness checklist:
 - [x] Live E2E (45 checks, production build) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass
 - [x] Phase 1–4 functionality re-verified (auth gating, CSRF, admin CRUD, listing/filter/detail)
 - [x] Docs updated (§16e, §18e)
+
+**Next phase: Phase 7 — Checkout & orders.** Do not begin automatically — start it only when instructed.
+
+## 18f. Phase 6 handoff
+
+Phase 6 completeness checklist:
+
+- [x] Cart validation schemas (`lib/validation/cart.ts`, Zod `.strict()` — a forged `role`/`userId` is rejected outright; quantity coerced, `1..99`)
+- [x] Cart service (`lib/services/cart.ts`): get (computed totals, never persisted), add (creates the cart row on first add via unique-constraint-safe upsert), update quantity, remove, clear, item count; one cart per user, `@@unique([cartId, productId])` prevents duplicate lines
+- [x] Money correctness: totals computed as `Prisma.Decimal` (price × quantity, summed), serialized as strings; display formatting stays in `lib/format.ts`
+- [x] Server-side stock/availability guard on every mutation: inactive product → 400, quantity over stock → 409, line over 99 units → 400
+- [x] Cart API: `GET`/`POST /api/cart`, `PATCH`/`DELETE /api/cart/[productId]` — CSRF token + server-side `requireUser` on every mutating route; product id from URL, user id from session, queries scoped to `cart.userId` so users cannot touch others' carts
+- [x] `proxy.ts` gates `/cart/*` (signed-in only) with `?next=` redirect to login; matcher extended to `/cart/:path*`
+- [x] Cart UI: `/cart` page (empty state + `CartManager`), quantity stepper (`QuantityStepper`, clamps to `1..stock`), remove line, order summary (subtotal), `CartManager` talks to the APIs with the CSRF token and `router.refresh()`s after each mutation
+- [x] Add-to-cart on product detail (`AddToCartButton`): CSRF token on mount, POSTs `/api/cart`, 401 → sign-in prompt, header badge refreshes via `router.refresh()`
+- [x] Header cart link with live item-count badge (`StoreHeader` + `getCartItemCount` in `app/(store)/layout.tsx`)
+- [x] Tests: cart service integration on temp SQLite (add/update/remove/clear/totals/stock guards/404s/strict-schema rejections, per-test isolated contexts) — 115 tests across 12 files
+- [x] `npm run lint`/`typecheck`/`test`/`build` (19 routes incl. `/cart` + 2 cart API routes)/`db:check` all pass
+- [x] Docs updated (§16f, §18f)
 
 **Next phase: Phase 6 — Cart system** (cart service + API, add/update/remove, totals, cart UI with quantity controls). Do not begin automatically — start it only when instructed.

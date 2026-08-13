@@ -1,0 +1,133 @@
+"use client";
+
+// Client cart manager — renders each line with a quantity stepper and a remove
+// button, and talks to the cart API (PATCH/DELETE with the CSRF token).
+//
+// After every successful mutation the page is refreshed (router.refresh()) so
+// the server components re-render with fresh data: updated totals, the header
+// badge, and removal of emptied lines.
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { formatPrice } from "@/lib/format";
+import type { CartLine } from "@/lib/services/cart";
+import { QuantityStepper } from "./QuantityStepper";
+
+export function CartManager({ lines }: { lines: CartLine[] }) {
+  const router = useRouter();
+  const [csrfToken, setCsrfToken] = useState("");
+  const [busyProductId, setBusyProductId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/csrf")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled) setCsrfToken(data.csrfToken ?? "");
+      })
+      .catch(() => {
+        // Leave token empty; mutations surface the CSRF error.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function mutate(path: string, init: RequestInit) {
+    setError(null);
+    try {
+      const res = await fetch(path, {
+        ...init,
+        headers: { "X-CSRF-Token": csrfToken, ...(init.headers ?? {}) },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "Could not update your cart.");
+        return false;
+      }
+      router.refresh();
+      return true;
+    } catch {
+      setError("Could not reach the server. Please try again.");
+      return false;
+    }
+  }
+
+  async function handleQuantityChange(productId: number, quantity: number) {
+    setBusyProductId(productId);
+    await mutate(`/api/cart/${productId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quantity }),
+    });
+    setBusyProductId(null);
+  }
+
+  async function handleRemove(productId: number) {
+    setBusyProductId(productId);
+    await mutate(`/api/cart/${productId}`, { method: "DELETE" });
+    setBusyProductId(null);
+  }
+
+  const itemClasses = "flex flex-col gap-4 border-b border-zinc-200 py-5 last:border-b-0 dark:border-zinc-800 sm:flex-row sm:items-center";
+
+  return (
+    <div>
+      {error && (
+        <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+          {error}
+        </p>
+      )}
+
+      <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        {lines.map((line) => {
+          const disabled = busyProductId === line.productId;
+          return (
+            <li key={line.productId} className={itemClasses}>
+              <div className="flex flex-1 items-center gap-4">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 text-2xl font-semibold text-zinc-300 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-600">
+                  {line.product.name.charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <Link href={`/products/${line.product.slug}`} className="font-medium text-foreground hover:underline">
+                    {line.product.name}
+                  </Link>
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                    {formatPrice(line.unitPrice)} each
+                  </p>
+                  {!line.product.isActive && (
+                    <p className="mt-0.5 text-xs text-red-600 dark:text-red-400">
+                      No longer available — remove it to continue.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <QuantityStepper
+                  value={line.quantity}
+                  max={Math.max(1, line.product.stock)}
+                  disabled={disabled || !line.product.isActive}
+                  onChange={(quantity) => handleQuantityChange(line.productId, quantity)}
+                />
+                <span className="w-24 text-right font-semibold text-foreground">
+                  {formatPrice(line.lineTotal)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRemove(line.productId)}
+                  disabled={disabled}
+                  className="text-sm text-zinc-500 underline transition-colors hover:text-red-600 disabled:opacity-50 dark:text-zinc-400 dark:hover:text-red-400"
+                >
+                  Remove
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

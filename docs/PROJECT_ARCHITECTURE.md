@@ -1,0 +1,417 @@
+# Miyabi Tech — Project Architecture
+
+University-level full-stack e-commerce project for a gaming / computer-electronics store.
+
+Status: **Phase 3 — Authentication & Roles complete**. Storefront, cart, checkout, orders and admin dashboard are still to come (Phases 4–9).
+
+---
+
+## 1. Current Repository Status
+
+- **Phase 3 complete (as of this update):** registration/login/logout with bcryptjs + Zod, signed JWT sessions (`jose` HS256, HttpOnly cookie), `proxy.ts` route gating for `/account` and `/admin`, double-submit-cookie CSRF protection on all `/api` mutations, server-side `requireUser`/`requireAdmin` helpers, functional login/register pages, auth for the seeded admin, and unit/integration tests for the auth primitives.
+- **Phase 2 foundation still in place:** Next.js 16.3.0 scaffold, Prisma 7 + SQLite (libsql), schema/migrations, seed (10 categories, 20 products, 1 admin), Prisma client singleton, error-handling foundation, DB verification script.
+- Git repository initialized; no commits created yet.
+
+## 2. Current Technology Stack
+
+The stack is **not yet installed** — it is planned. The choice was driven by the verified host environment:
+
+| Tool | Version (verified) | Role |
+|---|---|---|
+| Node.js | v24.18.0 | Runtime |
+| npm | 11.16.0 | Package manager |
+| git | 2.55.0 | Version control |
+| Python | 3.11.9 | Present but not used |
+| .NET SDK | 10.0.103 | Present but not used |
+| MySQL / PostgreSQL / Docker | **not installed** | n/a — excluded |
+
+Because no database server or Docker is present, the database must be file-/process-embedded. **SQLite** is the only zero-friction relational option and maps to a realistic production path via Prisma (swap the datasource URL to Postgres later without rewriting queries).
+
+### Selected stack
+
+- **Next.js (App Router, latest, TypeScript)** — full-stack React framework. One codebase serves the customer storefront (React Server Components), API routes, and the admin area.
+- **Prisma ORM** — type-safe database access, migrations, schema as the single source of truth. Installed: **Prisma 7.9.1** (new `prisma-client` generator + `prisma.config.ts`; driver adapters required).
+- **SQLite (driver: libsql)** — dev/production database via `@prisma/adapter-libsql` (see §16b for why libsql over better-sqlite3).
+- **Tailwind CSS** — utility-first styling for a clean, modern storefront without heavy component frameworks. Installed: **Tailwind CSS 4**.
+- **bcryptjs** — password hashing.
+- **Jose or iron-session-style signed/encrypted HttpOnly cookies** — lightweight, explainable sessions (see §9).
+- **Zod** — input validation shared between API handlers and forms.
+- **Vitest** — unit tests. Optional Playwright for one or two end-to-end flows.
+
+Verified versions installed during Phase 2: Next.js 16.3.0, React 19.2.8, TypeScript 5.9.3, Tailwind CSS 4, Prisma 7.9.1, bcryptjs 3.0.3, tsx 4.23.12, Vitest 4.1.10.
+Additional dependencies added in Phase 3: **jose 6.2.8** (signed JWT sessions), **zod 4.4.3** (direct dependency; validation schemas).
+
+Rationale: Node was the only full web runtime verified on this machine alongside .NET. Next.js is well-documented, popular in industry, easy to explain to a lecturer, and supports relational DBs, auth, and file uploads out of the box. The whole feature list (cart, checkout, orders, admin) is comfortably within its scope without pulling in a separate API server.
+
+## 3. Available Skills Discovered
+
+Skills available through the environment (`.agents/skills` and `.claude/skills`):
+
+| Skill | Relevant? | Use |
+|---|---|---|
+| `web-design-guidelines` | **Yes — loaded** | Frontend UI review/audit against web interface guidelines; used in storefront & admin UI phases and final polish. |
+| `find-skills` | No | General skill discovery; not needed for a predetermined roadmap. |
+| `customize-opencode` | No | Only relevant when editing opencode's own configuration; not required yet. |
+| Game-design skills (`rpg`, `game-ui-design`, `design-game`, `game-design-document`, `level-design`, `pixel-art-sprites`, `roguelike`, `procedural-gen`, `design-action-combat`, `art-bible`, `game-design-theory`) | No | Targeted at game development; an e-commerce web app is out of scope. |
+
+No skill covered general web/backend/database development, so the architecture below follows standard, documented industry practice for Next.js + Prisma + SQLite.
+
+## 4. Relevant Skills Loaded
+
+- **`web-design-guidelines`** — loaded during this phase to be applied later when the storefront and admin UI exist.
+
+## 5. Existing Instruction Files
+
+- **None inside the project.** The only project guidance is this document plus a minimal `AGENTS.md` (created alongside) recording verified commands and conventions for future phases.
+- Global `opencode.jsonc` at `C:\Users\TUF\.config\opencode\opencode.jsonc` is a bare `{}` scaffold — contains no rules affecting this project.
+
+## 6. Recommended Project Architecture
+
+Layered, single-app Next.js architecture:
+
+```
+mode: HTML                                        mode: HTML
+Customer browser  ----------------------->   Next.js App Router
+  (storefront UI)          +----------------+   Server Components /
+                          | Server Actions/API  Route Handlers
+Admin browser  ---------->+-------+--------+
+                                   |
+                                   | Prisma (typed query layer)
+                                   |
+                              +----v-----+
+                              |  SQLite DB |
+                              +-----------+
+```
+
+Key decisions:
+
+- **One Next.js codebase with two route groups** — a public/`(store)` group (browse, cart, checkout, login) and a protected/`(admin)` group. Role separation is enforced at the **middleware** boundary and again inside protected functions (defense in depth), not only in the UI.
+- **Server Components by default** for product browsing, category pages, and order history (fast, no client round-trips). **Client Components only where interactivity is required** (cart quantity controls, add-to-cart buttons, admin forms).
+- **API Route Handlers** under `app/api/**` for state-changing operations (cart, checkout, auth, admin CRUD) so the backend behavior is explicit and independently testable. Server Actions are available as a convenience layer for forms but should delegate to the same service functions.
+- **Service layer** (`lib/services/*`) holds business logic (cart math, checkout orchestration, inventory transactions). Route handlers and components stay thin. This is the layer unit tests target.
+- **Validation via Zod** at every public entry point (API handlers and forms), never trusting client input.
+- **No fake buttons or fake success states.** Every UI action hits a real endpoint and persists to SQLite before showing success.
+
+### 6.1 Proposed folder structure
+
+```
+app/
+  (store)/                    # public storefront route group
+    page.tsx                  # home (featured products/categories)
+    products/
+      page.tsx                # listing: search/filter/sort/paginate
+      [slug]/page.tsx         # product detail
+    categories/[slug]/page.tsx
+    cart/page.tsx             # cart review
+    checkout/
+      page.tsx
+      success/route.tsx
+    account/
+      login/page.tsx
+      register/page.tsx
+      profile/page.tsx
+      orders/page.tsx
+      orders/[id]/page.tsx
+  (admin)/admin/              # admin group, middleware-protected
+    layout.tsx                # admin shell/sidebar
+    page.tsx                  # dashboard (sales stats, recent orders)
+    products/
+      page.tsx                # list + create/edit form
+    categories/page.tsx
+    orders/page.tsx           # list + status update
+    customers/page.tsx
+  api/
+    auth/register/route.ts
+    auth/login/route.ts
+    auth/logout/route.ts
+    cart/route.ts               # GET cart, POST add, PATCH qty, DELETE item
+    checkout/route.ts           # POST create order (transactional)
+    admin/products/route.ts     # CRUD (admin only)
+    admin/inventory/route.ts    # stock adjustments (admin only)
+    admin/orders/[id]/route.ts  # status update (admin only)
+    uploads/route.ts            # product image upload (admin only)
+  layout.tsx / globals.css      # root layout, header/footer/nav
+components/
+  store/                        # ProductCard, CategoryNav, SearchBar, CartDrawer,
+                                # QuantityStepper, Pagination, EmptyState, Price, Banner
+  admin/                        # DataTable, StatusBadge, ProductForm, ImageUploader
+  ui/                           # Button, Dialog, Toast/Alert, FormField, Spinner
+lib/
+  prisma.ts                     # singleton PrismaClient
+  session.ts                    # create/read/destroy session cookie
+  password.ts                   # bcrypt hash/verify
+  csrf.ts                       # CSRF token issue/verify
+  validation/                   # Zod schemas per domain (auth, product, order, cart)
+  services/
+    cart.ts                     # cart get/add/update/clear + totals
+    checkout.ts                 # order creation, order items, inventory tx
+    products.ts                 # listing/filter/sort/search queries
+    admin.ts                    # product/category/inventory/order admin ops
+    stats.ts                    # dashboard aggregates
+  image.ts                      # upload validation + storage (UUID names, MIME/size)
+prisma/
+  schema.prisma
+  migrations/
+  seed.ts                       # demo categories + products (marked as seed data)
+middleware.ts                   # auth gate + role gate for /admin and /account
+.env                            # DATABASE_URL, AUTH_SECRET, UPLOAD_DIR (never committed)
+.env.example
+public/uploads/products/        # stored product images (git-ignored content)
+tests/
+  unit/                         # security.spec, cart.spec, checkout.spec, validation, password
+  e2e/                          # optional Playwright: browse->checkout, admin flow
+docs/
+  PROJECT_ARCHITECTURE.md       # this document
+```
+
+## 7. Database Design
+
+Database: **SQLite 3** managed by **Prisma**. Money stored as `Decimal`; all quantity/price fields are integers/decimals, never floats.
+
+Entities (names are Prisma models):
+
+```
+User(id, email©, passwordHash, name, role ENUM[CUSTOMER,ADMIN],
+     createdAt, updatedAt)
+Category(id, name, slug©, description?, createdAt, updatedAt)
+Product(id, name, slug©, sku©, description?, price Decimal, stock Int,
+        isActive Bool, categoryId FK->Category, createdAt, updatedAt)
+ProductImage(id, url, alt?, sortOrder, isPrimary Bool,
+             productId FK->Product)
+Cart(id, userId FK->User ©, createdAt, updatedAt)
+CartItem(id, cartId FK->Cart, productId FK->Product,
+         quantity Int (>0), ©(cartId,productId))
+UserAddress(id, userId FK->User, label, recipient, line1, line2?, city,
+            postalCode, country, phone?, createdAt, updatedAt)
+Order(id, orderNumber©, userId FK->User, status ENUM[
+        PENDING,PAID,PROCESSING,SHIPPED,DELIVERED,CANCELLED],
+      shippingTo UserAddress snapshot fields,           // frozen at purchase
+      subtotal Decimal, tax Decimal, shippingCost Decimal, total Decimal,
+      createdAt, updatedAt)
+OrderItem(id, orderId FK->Order, productId FK->Product, productName,
+          unitPrice Decimal, quantity Int)              // denormalized snapshot
+InventoryEvent(id, productId FK->Product, delta Int, reason,
+               adminId FK->User?, createdAt)            // stock change audit
+```
+
+### 7.1 Entity relationships (crow's foot / cardinality)
+
+- `Category` **1 ─ N** `Product`
+- `Product` **1 ─ N** `ProductImage`; one image flagged `isPrimary` for cards/listing
+- `User` **1 ─ 1** `Cart`; `Cart` **1 ─ N** `CartItem`; `CartItem` **N ─ 1** `Product`; unique `(cartId, productId)` → a product appears once per cart
+- `User` **1 ─ N** `UserAddress` (address book for checkout)
+- `User` **1 ─ N** `Order`
+- `Order` **1 ─ N** `OrderItem`; `OrderItem` **N ─ 1** `Product` (FK kept for analytics; display uses the snapshot)
+- `Product` **1 ─ N** `InventoryEvent` (audit log; optional in Phase 8)
+
+### 7.2 Design reasoning
+
+- **Remove repeated product data from carts/orders.** Carts reference products; changing a product price never mutates history. Cart exposes a computed total at all times; nothing is committed until checkout.
+- **Snapshot `OrderItem` (productName, unitPrice) and shipping address on the order** so a customer's order history stays accurate even if the catalog/product/address later changes. This is standard in real e-commerce.
+- **`Order.orderNumber`** is a human-readable unique reference (e.g. `MT-20260813-000123`) used in confirmation and admin UI, decoupled from the integer PK.
+- **Inventory integrity:** stock lives on `Product.stock`. Checkout decrements stock **inside the same transaction** that creates the order, after re-checking stock levels — no overselling. `InventoryEvent` records every adjustment (sale, restock, manual edit) for auditability and to support the admin statistics view.
+- **Indexes:** unique on `email`, `slug` (category/product), `sku`, `orderNumber`; foreign-key indexes on `Product.categoryId`, `CartItem.(cartId, productId)`, `Order.userId`, `OrderItem.orderId`, `ProductImage.productId`, `InventoryEvent.productId`, `UserAddress.userId`.
+- **Nullability:** optional description/image alt/invoice fields nullable; price, quantity, stock and totals **never** null (not-null with defaults/checks).
+- **Timestamps** on all mutable entities (`createdAt`/`updatedAt`, auto-maintained by Prisma).
+
+## 8. E-Commerce Workflow Support
+
+The model fully supports the required flow. Checkout is the orchestration point:
+
+```
+Browse → Product detail (stock + price) → Add to cart (CartItem upsert)
+→ Review cart (quantity, line/order totals) → Checkout form (contact + address,
+   validated with Zod) → POST /api/checkout →
+   transaction: re-verify stock → create Order + OrderItems + address snapshot
+   → decrement stock (+InventoryEvent) → clear cart → confirmation with orderNumber
+→ Admin: view order → update status → customer sees status in order history.
+```
+
+No step is stubbed. Every step persists to SQLite before any success state is shown.
+
+## 9. Authentication / Authorization Design
+
+- **Registration:** validate with Zod (email format, password strength, unique email); hash with `bcryptjs` (salt rounds 10+); default role `CUSTOMER`.
+- **Sessions:** server-issued **HttpOnly, Secure, SameSite=Lax** cookie containing a signed/encrypted payload (user id, role, session jti) created with `jose` HS256 or an `iron-session`-style envelope; expires in a fixed TTL. Chosen over a session table to keep the design small, fully explainable, and revocation-by-rotation-friendly for a demo. (Alternative documented: NextAuth/Auth.js credentials provider — same session model, more boilerplate hidden.)
+- **Authorization:**
+  - `middleware.ts` gates **route groups**: `/admin/**` requires role `ADMIN`; `/account/**` requires any authenticated user; unauthenticated users are redirected to login.
+  - **Defense in depth:** every admin API handler and service re-verifies the session role server-side — middleware alone is never trusted (a direct API call cannot bypass).
+- **CSRF:** milestone-appropriate protection — custom `csrf.ts` issues a per-session token embedded in state-changing POST/PATCH/DELETE requests; verified server-side on `/api/**` mutations. Cookie-based auth would otherwise expose state-changing endpoints to CSRF.
+- **Admin bootstrap:** a documented seed step creates the first admin (from `ADMIN_EMAIL` / `ADMIN_PASSWORD` envs in dev/seed only). The role is never assignable via self-service registration.
+
+## 10. Customer Workflow (target)
+
+Register → login → logout → browse (categories, search, filter: category/price-in-stock/first-search; sort: price/manual-newest/popularity) → product detail → add to cart (login required for cart persistence; unauthenticated visitors can browse; cart requires login to avoid session-cart complexity in v1) → review cart (update qty, remove, totals) → checkout (contact + address) → place order (transactional, see §8) → order confirmation → view order history → order detail → manage account profile + address book.
+
+## 11. Admin Workflow (target)
+
+Secure login (roles enforced server-side) → dashboard (revenue, order counts, low-stock list, recent orders) → manage categories (CRUD) → manage products (CRUD, fields validated) → manage product images (upload via validated file handler) → manage inventory (adjust stock, recorded as `InventoryEvent`) → view customers → view orders → update order status → view sales statistics.
+
+## 12. Cart / Order Workflow
+
+See §8. Guarantees: one cart per user; uniqueness constraint prevents duplicate lines; cart is read/computed, never persisted as totals; checkout runs in a single Prisma transaction (`$transaction`); order items are immutable historical snapshots; cart is cleared only after the order commits successfully.
+
+## 13. Security Considerations
+
+- Passwords hashed with bcrypt (never plaintext, never logged).
+- Sessions: HttpOnly + Secure + SameSite cookies; signed/encrypted payloads.
+- Role separation enforced in middleware **and** server-side per request.
+- All inputs validated with Zod at the API boundary (injection, type confusion, overflow).
+- Output escaping: React escapes text by default; never `dangerouslySetInnerHTML` with user data.
+- SQL injection: eliminated by Prisma's parameterized query layer (no raw SQL in application code).
+- CSRF tokens on all state-changing requests.
+- File uploads (admin only): UUID-based filenames, MIME + magic-byte + size validation, storage outside the web root or under a controlled static path, never executable extensions; links served by the app, not user paths.
+- Sensitive data: `passwordHash` and session payloads never returned to the client; `DATABASE_URL`/secrets only in `.env` (git-ignored, `.env.example` committed).
+- Safe errors: generic messages to users (e.g. "invalid credentials"); detailed errors logged server-side.
+- Integrity: transactional checkout prevents overselling; unique constraints prevent duplicate carts/orders; inventory audit via `InventoryEvent`.
+
+## 14. Testing Strategy
+
+- **Unit (Vitest):** password hashing/verify, session encode/decode + expiry, Zod validation schemas, cart math (quantities/removals/totals), checkout service (stock guard, snapshot creation, transactional rollback on failure — tested against a temp SQLite DB).
+- **Route-handler integration:** auth (register/login/logout incl. invalid creds, duplicate email), cart endpoints, checkout, admin role-guard denial tests (403 for CUSTOMER on admin routes).
+- **E2E (Playwright, optional but recommended):** one happy path — register → browse → add to cart → checkout → confirmation → order visible in account; one admin path — login as admin → create product → place seeded order → update status. Run locally against a dev SQLite DB.
+- Test commands will be defined in package.json scripts as the project scaffolds (see §17).
+
+## 15. Development Phases (Roadmap)
+
+Phase order chosen so each phase lands on a working app:
+
+1. **Phase 1 — Initialization & Architecture** *(complete)*
+   : architecture doc, git init, stack confirmed with user, skills audit.
+2. **Phase 2 — Database & backend foundation** *(this phase, being finalized)*
+   : Next.js 16 scaffold, Prisma 7 + SQLite (libsql) wired, schema/migrations, seed (categories/products/admin bootstrap), Prisma client singleton, error-handling foundation, npm scripts, DB verification script, unit smoke tests.
+3. **Phase 3 — Auth & roles** *(complete)*
+   : register/login/logout, sessions, middleware route gating, admin bootstrap, CSRF plumbing.
+4. **Phase 4 — Product & category system**
+   : product/category listing, filters/sort/search, product detail, admin CRUD for categories + products.
+5. **Phase 5 — Customer storefront**
+   : home, nav/category browse, product cards, search, pagination, empty/loading/error states, responsive layout.
+6. **Phase 6 — Cart system**
+   : cart service + API, add/update/remove, totals, cart UI with quantity controls.
+7. **Phase 7 — Checkout & orders**
+   : checkout form, address entry/book, transactional order creation, confirmation, order history/detail.
+8. **Phase 8 — Inventory management**
+   : admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements.
+9. **Phase 9 — Admin dashboard**
+   : product/category/order/customer management UI, image upload, order status updates, sales stats.
+10. **Phase 10 — Validation, security, testing, error handling**
+    : full test pass (unit/integration, optional Playwright), input/output hardening audit, generic error messages, rate-limit review.
+11. **Phase 11 — UI/UX polish**
+    : apply `web-design-guidelines` review to storefront + admin; consistency pass; responsiveness/accessibility pass.
+12. **Phase 12 — Final audit & deployment preparation**
+    : dependency audit, secret/env audit, seed reset, README with run instructions, deployment notes (Vercel/SQLite-to-Postgres swap guidance), final architecture-vs-implementation check.
+
+## 16. Commands Used for Verification
+
+Commands run during this phase (all verified on this machine):
+
+- `Get-Location`, `Test-Path`, `Get-ChildItem -Force` — confirmed empty project dir and absence of instruction files.
+- `glob` of project tree — no files in the repository.
+- `node --version` → v24.18.0; `npm --version` → 11.16.0; `git --version` → 2.55.0.windows.3
+- `python --version` → 3.11.9; `dotnet --version` → 10.0.103
+- Command lookups (`Get-Command`) — confirmed **no** `psql`, `mysql`, or `docker`.
+
+### Phase 2 verification (all passed)
+
+| Command | Result |
+|---|---|
+| `npm install` | 0 vulnerabilities, deps installed |
+| `npx prisma validate` | schema valid |
+| `npx prisma migrate dev --name init` | migration created + applied |
+| `npx prisma generate` | client generated to `app/generated/prisma` |
+| `npx prisma migrate status` | database in sync |
+| `npm run db:seed` / `npm run db:setup` | 10 categories, 20 products, 1 admin persisted |
+| `npm run db:check` | connect + relations verified |
+| `npm run typecheck` (`tsc --noEmit`) | pass |
+| `npm run lint` (`eslint`) | pass |
+| `npm run test` (Vitest) | 1 file / 4 tests pass |
+| `npm run build` (Next.js 16 + Turbopack) | compiled, 2 static routes |
+
+## 16b. Database / Setup Guide (Phase 2 as-built)
+
+- **DB location:** SQLite file `dev.db` at the project root (the `DATABASE_URL="file:./dev.db"` value is resolved relative to the working directory by both the Prisma 7 CLI and the libsql driver).
+- **Prisma config:** `prisma.config.ts` holds schema path, migration path, and the seed command (`tsx prisma/seed.ts`). Do **not** use a `seed` key in `package.json` — Prisma 7 reads it from `prisma.config.ts`.
+- **Driver adapter:** Prisma 7 requires a driver adapter. `@prisma/adapter-libsql` + `@libsql/client` are used because `better-sqlite3`'s prebuilt binaries ship from GitHub (unreachable in this environment) and compiling needs MSVC build tools (absent). libsql ships prebuilt binaries via npm.
+- **Client generation:** `prisma generate` emits a TypeScript client to `app/generated/prisma` (git-ignored). Import `PrismaClient` from `@/app/generated/prisma/client`; `Prisma.Decimal` for money.
+- **Migration process:** `npm run db:migrate` (`prisma migrate dev`). Never hand-edit generated migration SQL.
+- **Seed process:** `npm run db:seed` (`prisma db seed`). Idempotent upserts. Requires `ADMIN_EMAIL` + `ADMIN_PASSWORD` (min 8 chars) in `.env`; admin is created only if absent (existing admin password is never reset).
+- **Required environment variables:** see `.env.example` — `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` (optional), `AUTH_SECRET` (Phase 3+).
+- **Reset local DB during development:** `prisma migrate reset` is gated; the safe flow is to delete `dev.db`, then `npm run db:setup` (recreates schema from migrations and reseeds). On CI/unattended runs this needs explicit consent.
+
+## 16c. Phase 3 verification (all passed)
+
+| Command | Result |
+|---|---|
+| `npm run lint` | pass |
+| `npm run typecheck` | pass |
+| `npm run test` (Vitest) | 7 files / 46 tests pass (password, session, CSRF, validation, auth-service integration on temp SQLite, roles) |
+| `npm run build` | compiled; `/account`, `/account/login`, `/admin` pages + 5 API routes + proxy built |
+| Live E2E smoke test (dev server) | register→CUSTOMER 201, duplicate email 409, `role: "ADMIN"` injection rejected 400, admin login 200, customer `/admin` → 307 to `/account`, state-changing POST without CSRF → 403, logout clears session (me → 401), anonymous `/account` → 307 to `/account/login` |
+| `npm run db:check` | still passes (Phase 2 foundation intact) |
+
+### Phase 3 as-built notes
+
+- **Session cookie** `session` = signed JWT (`jose` HS256), payload `{ sub, role, jti }`, 7-day TTL, `HttpOnly`, `SameSite=Lax`, `Secure` in production (off for local HTTP dev). Secret from `AUTH_SECRET` (`.env`, ≥32 chars; real random value set during this phase).
+- **CSRF** = double-submit cookie. `GET /api/csrf` sets a `csrf_token` cookie and returns the value; client echoes it in the `X-CSRF-Token` header on POST/PUT/PATCH/DELETE. Enforced in `proxy.ts` at the boundary and re-checked in each route handler (defense in depth).
+- **Auth flow** = `registerSchema`/`loginSchema` (Zod, `.strict()`) → service functions in `lib/services/auth.ts` (bcryptjs hash, duplicate-email check, generic "invalid credentials") → `createSessionCookie` in `lib/session.ts` → client forms redirect to `/account`.
+- **Route gating** uses the Next.js 16 `proxy.ts` convention (middleware was renamed; proxy runs on the Node.js runtime). It does optimistic checks from the cookie only; `lib/auth.ts` re-verifies the session + DB role server-side on every protected surface.
+
+## 17. Unknowns / Assumptions
+
+- **Cart for guests:** v1 requires login before adding to cart (registration is quick; avoids a second anonymous-cart system). If guest carts are required later, they can be added via an anonymous session cart keyed to a cookie.
+- **Payments:** no real payment gateway. Checkout simulates *order placement* (real order+inventory behavior persists to SQLite); a "pay" step is documented as out of scope unless required.
+- **Deployment target** unconfirmed (Vercel vs university VM). Architecture is agnostic; migration SQLite→Postgres is a Prisma datasource swap.
+- **First admin account** bootstrap method (seed env) assumed acceptable for a university demo.
+- **Email sending** (order confirmations to real inboxes) assumed out of scope; confirmations are shown in-app and in order history.
+- Assumes the eventual group works in the same language/dialect as this repo (English code/docs).
+
+## 18. Recommended Next Phase (Phase 3 handoff)
+
+Phase 1 completeness checklist:
+
+- [x] Repository + environment inspected (empty, Node/npm/git verified; no DB server → SQLite chosen)
+- [x] Skills discovered; relevant skill (`web-design-guidelines`) loaded
+- [x] Instruction files checked (none present; this doc + AGENTS.md created)
+- [x] Stack chosen with user confirmation (Next.js + Prisma + SQLite)
+- [x] Architecture, folder structure, DB model, auth design, workflows, security, testing documented
+- [x] Roadmap and verification commands documented
+- [x] No application code written at Phase 1 end
+
+## 18b. Phase 2 handoff
+
+Phase 2 completeness checklist:
+
+- [x] `git init` + `.gitignore` (env, SQLite db, generated client, uploads ignored; `.env.example` committed)
+- [x] Next.js 16.3.0 scaffold (App Router, TS, Tailwind 4, eslint flat config)
+- [x] Prisma 7.9.1 + SQLite via `@prisma/adapter-libsql` installed and configured in `prisma.config.ts`
+- [x] `prisma/schema.prisma` — all 10 models + Role/OrderStatus enums per architecture
+- [x] First migration created and applied (`2026..._init`)
+- [x] `lib/prisma.ts` development-safe singleton (globalThis cache, libsql adapter)
+- [x] `prisma/seed.ts` — 10 categories, 20 realistic products + primary images, admin bootstrap from env
+- [x] `.env` (ignored) + `.env.example` (committed) with all required vars
+- [x] db access conventions + `lib/errors.ts` error-handling foundation
+- [x] npm scripts: dev, build, start, lint, typecheck, test, db:migrate, db:generate, db:seed, db:setup, db:check
+- [x] DB foundation verified (`scripts/verify-db.ts`; Vitest smoke tests)
+- [x] Docs updated (§16b database/setup guide)
+
+**Next phase: Phase 3 — Authentication & Roles** (register/login/logout, sessions, proxy route gating, CSRF plumbing). Per the working rule of this phase, do not begin Phase 3 automatically — start it only when instructed.
+
+## 18c. Phase 3 handoff
+
+Phase 3 completeness checklist:
+
+- [x] bcryptjs password hashing + verification (`lib/password.ts`, 10 salt rounds)
+- [x] Zod validation for registration/login (`lib/validation/auth.ts`); `.strict()` rejects a `role` field outright
+- [x] Customer registration always creates `CUSTOMER` (`lib/services/auth.ts` — role is hard-coded)
+- [x] Login/logout + session creation/destruction (`app/api/auth/register|login|logout`, `lib/session.ts`)
+- [x] Signed JWT session cookie (jose HS256, `HttpOnly`, `SameSite=Lax`, `Secure` in prod, 7-day TTL)
+- [x] Reusable server-side helpers `getCurrentUser`, `requireUser`, `requireAdmin` (`lib/auth.ts`)
+- [x] `proxy.ts` (Next.js 16) gates `/account/*` (any user) and `/admin/*` (ADMIN only); signed-in users are bounced off login/register
+- [x] Server-side CUSTOMER vs ADMIN authorization (proxy boundary + page-level `requireAdmin` + pure `assertAdmin`/`assertAuthenticated` unit tests)
+- [x] CSRF protection: double-submit cookie (`lib/csrf.ts`), enforced in `proxy.ts` and re-checked in every route handler; `GET /api/csrf` issues tokens
+- [x] Functional login (`/account/login`) and registration (`/account/register`) pages + sign-out button
+- [x] Authentication for the seeded admin verified (admin login → `/admin` 200; customer → 307 to `/account`)
+- [x] Meaningful tests: password, session (tamper/expiry/role/secret), CSRF, Zod schemas, service integration on a temp SQLite DB (real migrations), role checks — 46 tests across 7 files
+- [x] Docs updated (§16c, §18c)
+
+**Next phase: Phase 4 — Product & category system.** Do not begin automatically — start it only when instructed.

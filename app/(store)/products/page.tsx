@@ -5,6 +5,7 @@ import { listProducts, parseProductQuery } from "@/lib/services/products";
 import type { ProductQuery } from "@/lib/validation/catalog";
 import { ProductCard } from "@/components/store/ProductCard";
 import { Pagination } from "@/components/store/Pagination";
+import { EmptyState } from "@/components/store/EmptyState";
 
 export const metadata: Metadata = {
   title: "Products — Miyabi Tech",
@@ -118,17 +119,19 @@ export default async function ProductsPage({
       </p>
 
       {items.length > 0 ? (
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
-        <div className="mt-12 flex flex-col items-center gap-2 py-16 text-center">
-          <p className="font-medium text-foreground">No products found</p>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Try changing or clearing your search and filters.
-          </p>
+        <div className="mt-8">
+          <EmptyState
+            title="No products found"
+            message="Try changing or clearing your search and filters."
+            actionHref="/products"
+            actionLabel="Clear filters"
+          />
         </div>
       )}
 

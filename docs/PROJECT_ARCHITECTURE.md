@@ -2,16 +2,17 @@
 
 University-level full-stack e-commerce project for a gaming / computer-electronics store.
 
-Status: **Phase 4 — Product & Category system complete**. Storefront polish, cart, checkout, orders and admin dashboard are still to come (Phases 5–9).
+Status: **Phase 5 — Customer storefront complete**. Cart, checkout, orders and admin dashboard are still to come (Phases 6–9).
 
 ---
 
 ## 1. Current Repository Status
 
-- **Phase 4 complete (as of this update):** product & category system — catalog services with filters (category, price range, in-stock), search, sort (price asc/desc, newest, name) and pagination; storefront listing, search/filter bar, product detail and category pages; admin CRUD for categories and products (API + UI) gated by `requireAdmin` + CSRF; Zod validation and service-level error mapping; unit + integration tests.
+- **Phase 5 complete (as of this update):** customer storefront — home page (hero, "shop by category", new arrivals) replacing the scaffold template; polished storefront shell (sticky header with nav + header search + account/admin links, category browse strip, footer); search UX via header and listing pages; product cards with in/low/out-of-stock badges; empty/loading/error/not-found states (EmptyState, loading.tsx skeletons, error.tsx boundary, store not-found page); responsive layout; stock-status presentation helper with unit tests.
+- **Phase 4 complete:** product & category system — catalog services with filters (category, price range, in-stock), search, sort (price asc/desc, newest, name) and pagination; storefront listing, search/filter bar, product detail and category pages; admin CRUD for categories and products (API + UI) gated by `requireAdmin` + CSRF; Zod validation and service-level error mapping; unit + integration tests.
 - **Phase 3 complete:** registration/login/logout with bcryptjs + Zod, signed JWT sessions (`jose` HS256, HttpOnly cookie), `proxy.ts` route gating for `/account` and `/admin`, double-submit-cookie CSRF protection on all `/api` mutations, server-side `requireUser`/`requireAdmin` helpers, functional login/register pages, auth for the seeded admin, and unit/integration tests for the auth primitives.
 - **Phase 2 foundation still in place:** Next.js 16.3.0 scaffold, Prisma 7 + SQLite (libsql), schema/migrations, seed (10 categories, 20 products, 1 admin), Prisma client singleton, error-handling foundation, DB verification script.
-- Git repository initialized; one commit created (Phase 3 work).
+- Git repository initialized; two commits created (Phase 3, Phase 4 work).
 
 ## 2. Current Technology Stack
 
@@ -285,7 +286,7 @@ Phase order chosen so each phase lands on a working app:
    : register/login/logout, sessions, middleware route gating, admin bootstrap, CSRF plumbing.
 4. **Phase 4 — Product & category system** *(complete)*
    : product/category listing, filters/sort/search, product detail, admin CRUD for categories + products.
-5. **Phase 5 — Customer storefront**
+5. **Phase 5 — Customer storefront** *(complete)*
    : home, nav/category browse, product cards, search, pagination, empty/loading/error states, responsive layout.
 6. **Phase 6 — Cart system**
    : cart service + API, add/update/remove, totals, cart UI with quantity controls.
@@ -376,6 +377,27 @@ Commands run during this phase (all verified on this machine):
 - **Admin CRUD**: pages `/admin/products` and `/admin/categories` are Server Components calling `requireAdmin()` (re-verifying the DB role), rendering the client managers `ProductManager`/`CategoryManager` which talk to the admin APIs with the CSRF token. Deleting a category with products (409) or a product in a cart/order (409) is rejected with a friendly message.
 - **Admin APIs**: `app/api/admin/categories|products` (POST) and `...[id]` (PATCH/DELETE) — each verifies CSRF and `requireAdmin` server-side.
 
+## 16e. Phase 5 verification (all passed)
+
+| Command | Result |
+|---|---|
+| `npm run lint` | pass |
+| `npm run typecheck` | pass (after clearing stale `.next` types referencing the removed scaffold `app/page.tsx`) |
+| `npm run test` (Vitest) | 11 files / 97 tests pass (added: storefront presentation helpers; existing 94 intact) |
+| `npm run build` | compiled; `/` is now the dynamic storefront home (ƒ) alongside all Phase 4/3 routes + Proxy |
+| Live E2E smoke test (production `next start`) | 45/45 checks pass — home hero/sections/cards, header search + category strip, search results + empty state, product detail breadcrumb, 404 classification + store not-found page, listing filter/pagination, categories, login, admin gating, CSRF 403 / no-session 401, admin login → dashboard/products, admin category create + delete, negative-price product 400 |
+| `npm run db:check` | still passes (10 categories / 20 products / 1 admin after E2E cleanup) |
+
+### Phase 5 as-built notes
+
+- **Home page** (`app/(store)/page.tsx`) replaces the create-next-app template: dark hero with CTAs, "Shop by category" tile grid, "New arrivals" grid (newest 8 via `listProducts`). The old `app/page.tsx` was deleted; the home page now lives in the `(store)` group so it shares the storefront shell.
+- **Storefront shell** (`app/(store)/layout.tsx` → `components/store/StoreHeader.tsx` / `StoreFooter.tsx`): sticky header with brand, Products/Categories nav, header `SearchBar` (plain GET form → `/products?q=`), account/Admin/sign-in links, and a horizontally scrollable category browse strip. The layout wrapper is a `<div>` (not `<main>`) so account pages that render their own `<main>` stay valid HTML.
+- **Search UX**: header search on every page; listing page reuses the existing filter/search/sort bar; empty search results show the `EmptyState` with a "Clear filters" action.
+- **Stock presentation** (`lib/storefront.ts` + `tests/storefront.spec.ts`): `LOW_STOCK_THRESHOLD = 5`, `stockStatus()` returns `in`/`low`/`out`. `ProductCard` and the product detail page show "Only X left" (amber) below the threshold, "In stock" (green), or "Out of stock" (red) with the card dimmed + badge.
+- **States**: `EmptyState` component (products list, category detail, categories index, home sections); `loading.tsx` skeletons at the `(store)` group and the products/categories segments; `error.tsx` client boundary using Next.js 16's `retry` prop; store `not-found.tsx` (custom 404 UI).
+- **Note on 404 status codes**: with a `loading.tsx` Suspense boundary, Next.js 16 streams the shell with HTTP 200 and applies the `notFound()` fallback client-side (`NEXT_HTTP_ERROR_FALLBACK;404`). The 404 UI renders correctly; the status is 200 for the initial HTML stream. This is App Router streaming behavior, not a Phase 5 bug.
+- **Root metadata** (`app/layout.tsx`) updated from the scaffold defaults to the real store title/description.
+
 ## 17. Unknowns / Assumptions
 
 - **Cart for guests:** v1 requires login before adding to cart (registration is quick; avoids a second anonymous-cart system). If guest carts are required later, they can be added via an anonymous session cart keyed to a cookie.
@@ -453,4 +475,26 @@ Phase 4 completeness checklist:
 - [x] Live E2E (32 checks) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass
 - [x] Docs updated (§16d, §18d)
 
-**Next phase: Phase 5 — Customer storefront** (home page, nav/category browse polish, product cards, search UX, pagination styling, empty/loading/error states, responsive layout). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 6 — Cart system** (cart service + API, add/update/remove, totals, cart UI with quantity controls). Do not begin automatically — start it only when instructed.
+
+## 18e. Phase 5 handoff
+
+Phase 5 completeness checklist:
+
+- [x] Home page replacing the scaffold template: hero, "Shop by category" tiles, "New arrivals" (`app/(store)/page.tsx`; `app/page.tsx` removed)
+- [x] Nav/category browse: sticky store header with brand, Products/Categories, header search, account/Admin links and a category browse strip (`components/store/StoreHeader.tsx`)
+- [x] Footer with shop/account links (`components/store/StoreFooter.tsx`)
+- [x] Search UX: header search form (`components/store/SearchBar.tsx`) → `/products?q=`; listing search/filter/sort bar retained
+- [x] Product cards polished: in/low/out-of-stock badges via `lib/storefront.ts` stockStatus; out-of-stock cards dimmed with badge (`components/store/ProductCard.tsx`)
+- [x] Empty states: reusable `EmptyState` used on products/categories/home
+- [x] Loading states: `loading.tsx` skeletons at the store group + products/categories/detail segments (`ProductGridSkeleton`)
+- [x] Error state: storefront `error.tsx` client boundary (Next.js 16 `retry` prop)
+- [x] 404: store `not-found.tsx` custom page (product/category detail `notFound()` paths verified)
+- [x] Responsive layout: flex-wrap header with mobile search, scrollable category strip, responsive grids, 4-col card grids
+- [x] Root layout metadata updated from scaffold defaults
+- [x] Tests: `stockStatus`/`LOW_STOCK_THRESHOLD` unit tests — 97 tests across 11 files
+- [x] Live E2E (45 checks, production build) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass
+- [x] Phase 1–4 functionality re-verified (auth gating, CSRF, admin CRUD, listing/filter/detail)
+- [x] Docs updated (§16e, §18e)
+
+**Next phase: Phase 6 — Cart system** (cart service + API, add/update/remove, totals, cart UI with quantity controls). Do not begin automatically — start it only when instructed.

@@ -1,0 +1,86 @@
+// Storefront header: brand, main nav, header search, account/admin links and
+// a category browse strip. Presentational — the layout passes in the current
+// user and the categories so this component stays pure.
+//
+// The category strip gives one-tap category browsing from any page and scrolls
+// horizontally on small screens (responsive layout).
+
+import Link from "next/link";
+import type { PublicUser } from "@/lib/auth";
+import type { CategorySummary } from "@/lib/services/categories";
+import { SearchBar } from "./SearchBar";
+
+const link =
+  "text-sm text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100";
+
+export function StoreHeader({
+  user,
+  categories,
+}: {
+  user: PublicUser | null;
+  categories: CategorySummary[];
+}) {
+  return (
+    <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+      <div className="mx-auto w-full max-w-6xl px-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+          <Link href="/" className="text-base font-bold tracking-tight text-foreground">
+            Miyabi Tech
+          </Link>
+
+          <nav className="flex items-center gap-5" aria-label="Main navigation">
+            <Link href="/products" className={link}>
+              Products
+            </Link>
+            <Link href="/categories" className={link}>
+              Categories
+            </Link>
+          </nav>
+
+          <div className="ml-auto flex items-center gap-4">
+            <SearchBar className="order-last w-full basis-full sm:order-none sm:w-56 sm:basis-auto" />
+            <nav className="flex items-center gap-4" aria-label="Account">
+              {user ? (
+                <>
+                  {user.role === "ADMIN" && (
+                    <Link href="/admin" className={link}>
+                      Admin
+                    </Link>
+                  )}
+                  <Link href="/account" className={link}>
+                    Account
+                  </Link>
+                </>
+              ) : (
+                <Link href="/account/login" className={link}>
+                  Sign in
+                </Link>
+              )}
+            </nav>
+          </div>
+        </div>
+
+        <nav
+          className="-mx-4 flex items-center gap-5 overflow-x-auto border-t border-zinc-200 px-4 py-2 dark:border-zinc-800"
+          aria-label="Categories"
+        >
+          <Link
+            href="/products"
+            className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            All products
+          </Link>
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              href={`/categories/${category.slug}`}
+              className="whitespace-nowrap text-sm text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              {category.name}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listCategories } from "@/lib/services/categories";
+import { EmptyState } from "@/components/store/EmptyState";
 
 export const metadata: Metadata = {
   title: "Categories — Miyabi Tech",
@@ -32,7 +33,7 @@ export default async function CategoriesPage() {
           ))}
         </div>
       ) : (
-        <p className="mt-12 text-sm text-zinc-500 dark:text-zinc-400">No categories yet.</p>
+        <EmptyState title="No categories yet" message="The catalog is being set up — check back soon." />
       )}
     </div>
   );

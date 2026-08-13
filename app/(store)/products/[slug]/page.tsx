@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getProductBySlug } from "@/lib/services/products";
 import { formatPrice } from "@/lib/format";
 import { isPublicAsset } from "@/lib/image";
+import { stockStatus } from "@/lib/storefront";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -23,6 +24,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
       <nav className="text-sm text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
+        <Link href="/" className="underline">
+          Home
+        </Link>
+        {" / "}
         <Link href="/products" className="underline">
           Products
         </Link>
@@ -51,10 +56,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           <p
             className={`mt-2 text-sm font-medium ${
-              product.stock > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+              stockStatus(product.stock) === "out"
+                ? "text-red-600 dark:text-red-400"
+                : stockStatus(product.stock) === "low"
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
-            {product.stock > 0 ? `In stock (${product.stock} available)` : "Out of stock"}
+            {stockStatus(product.stock) === "out"
+              ? "Out of stock"
+              : stockStatus(product.stock) === "low"
+                ? `Only ${product.stock} left in stock`
+                : `In stock (${product.stock} available)`}
           </p>
 
           {product.description && (

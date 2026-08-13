@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getCategoryBySlug } from "@/lib/services/categories";
 import { listProducts } from "@/lib/services/products";
 import { ProductCard } from "@/components/store/ProductCard";
+import { EmptyState } from "@/components/store/EmptyState";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -38,14 +39,19 @@ export default async function CategoryDetailPage({ params }: { params: Promise<{
       </p>
 
       {items.length > 0 ? (
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
-        <div className="mt-12 py-16 text-center">
-          <p className="font-medium text-foreground">No products in this category yet</p>
+        <div className="mt-8">
+          <EmptyState
+            title="No products in this category yet"
+            message="New products will appear here as soon as they are added."
+            actionHref="/products"
+            actionLabel="Browse all products"
+          />
         </div>
       )}
     </div>

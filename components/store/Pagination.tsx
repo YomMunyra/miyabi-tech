@@ -1,0 +1,61 @@
+import Link from "next/link";
+
+// Link-based pagination for the product listing. `buildHref` is provided by
+// the page so the current filters/sort are preserved across pages.
+export function Pagination({
+  page,
+  totalPages,
+  buildHref,
+}: {
+  page: number;
+  totalPages: number;
+  buildHref: (page: number) => string;
+}) {
+  if (totalPages <= 1) return null;
+
+  const pages: (number | "ellipsis")[] = [];
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || Math.abs(p - page) <= 1) {
+      pages.push(p);
+    } else if (pages[pages.length - 1] !== "ellipsis") {
+      pages.push("ellipsis");
+    }
+  }
+
+  const base =
+    "rounded-md border border-zinc-300 px-3 py-1.5 text-sm transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
+  const current =
+    "rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900";
+
+  return (
+    <nav className="flex items-center justify-center gap-1.5 py-8" aria-label="Pagination">
+      {page > 1 ? (
+        <Link href={buildHref(page - 1)} className={base} rel="prev">
+          Previous
+        </Link>
+      ) : (
+        <span className="px-3 py-1.5 text-sm text-zinc-300 dark:text-zinc-600">Previous</span>
+      )}
+
+      {pages.map((p, i) =>
+        p === "ellipsis" ? (
+          <span key={`e-${i}`} className="px-2 py-1.5 text-sm text-zinc-400">
+            …
+          </span>
+        ) : (
+          <Link key={p} href={buildHref(p)} className={p === page ? current : base} aria-current={p === page ? "page" : undefined}>
+            {p}
+          </Link>
+        ),
+      )}
+
+      {page < totalPages ? (
+        <Link href={buildHref(page + 1)} className={base} rel="next">
+          Next
+        </Link>
+      ) : (
+        <span className="px-3 py-1.5 text-sm text-zinc-300 dark:text-zinc-600">Next</span>
+      )}
+    </nav>
+  );
+}

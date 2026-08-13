@@ -60,6 +60,11 @@ export function toSafeError(error: unknown, fallbackMessage = "Something went wr
     if (error.code === "P2025") {
       return new NotFoundError();
     }
+    // P2003 = foreign key constraint failed (e.g. referencing a deleted
+    // category, or deleting a record that is still referenced).
+    if (error.code === "P2003") {
+      return new AppError("This action conflicts with existing data.", 409);
+    }
     console.error("[db-error] Known Prisma error:", error.code, error.message);
     return new AppError(fallbackMessage, 400);
   }

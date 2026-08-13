@@ -2,15 +2,16 @@
 
 University-level full-stack e-commerce project for a gaming / computer-electronics store.
 
-Status: **Phase 3 — Authentication & Roles complete**. Storefront, cart, checkout, orders and admin dashboard are still to come (Phases 4–9).
+Status: **Phase 4 — Product & Category system complete**. Storefront polish, cart, checkout, orders and admin dashboard are still to come (Phases 5–9).
 
 ---
 
 ## 1. Current Repository Status
 
-- **Phase 3 complete (as of this update):** registration/login/logout with bcryptjs + Zod, signed JWT sessions (`jose` HS256, HttpOnly cookie), `proxy.ts` route gating for `/account` and `/admin`, double-submit-cookie CSRF protection on all `/api` mutations, server-side `requireUser`/`requireAdmin` helpers, functional login/register pages, auth for the seeded admin, and unit/integration tests for the auth primitives.
+- **Phase 4 complete (as of this update):** product & category system — catalog services with filters (category, price range, in-stock), search, sort (price asc/desc, newest, name) and pagination; storefront listing, search/filter bar, product detail and category pages; admin CRUD for categories and products (API + UI) gated by `requireAdmin` + CSRF; Zod validation and service-level error mapping; unit + integration tests.
+- **Phase 3 complete:** registration/login/logout with bcryptjs + Zod, signed JWT sessions (`jose` HS256, HttpOnly cookie), `proxy.ts` route gating for `/account` and `/admin`, double-submit-cookie CSRF protection on all `/api` mutations, server-side `requireUser`/`requireAdmin` helpers, functional login/register pages, auth for the seeded admin, and unit/integration tests for the auth primitives.
 - **Phase 2 foundation still in place:** Next.js 16.3.0 scaffold, Prisma 7 + SQLite (libsql), schema/migrations, seed (10 categories, 20 products, 1 admin), Prisma client singleton, error-handling foundation, DB verification script.
-- Git repository initialized; no commits created yet.
+- Git repository initialized; one commit created (Phase 3 work).
 
 ## 2. Current Technology Stack
 
@@ -282,7 +283,7 @@ Phase order chosen so each phase lands on a working app:
    : Next.js 16 scaffold, Prisma 7 + SQLite (libsql) wired, schema/migrations, seed (categories/products/admin bootstrap), Prisma client singleton, error-handling foundation, npm scripts, DB verification script, unit smoke tests.
 3. **Phase 3 — Auth & roles** *(complete)*
    : register/login/logout, sessions, middleware route gating, admin bootstrap, CSRF plumbing.
-4. **Phase 4 — Product & category system**
+4. **Phase 4 — Product & category system** *(complete)*
    : product/category listing, filters/sort/search, product detail, admin CRUD for categories + products.
 5. **Phase 5 — Customer storefront**
    : home, nav/category browse, product cards, search, pagination, empty/loading/error states, responsive layout.
@@ -356,6 +357,25 @@ Commands run during this phase (all verified on this machine):
 - **Auth flow** = `registerSchema`/`loginSchema` (Zod, `.strict()`) → service functions in `lib/services/auth.ts` (bcryptjs hash, duplicate-email check, generic "invalid credentials") → `createSessionCookie` in `lib/session.ts` → client forms redirect to `/account`.
 - **Route gating** uses the Next.js 16 `proxy.ts` convention (middleware was renamed; proxy runs on the Node.js runtime). It does optimistic checks from the cookie only; `lib/auth.ts` re-verifies the session + DB role server-side on every protected surface.
 
+## 16d. Phase 4 verification (all passed)
+
+| Command | Result |
+|---|---|
+| `npm run lint` | pass |
+| `npm run typecheck` | pass |
+| `npm run test` (Vitest) | 10 files / 94 tests pass (added: catalog validation, categories service, products service; existing auth/session/CSRF tests intact) |
+| `npm run build` | compiled; `/products`, `/products/[slug]`, `/categories`, `/categories/[slug]`, `/admin/products`, `/admin/categories` + 4 admin API routes built |
+| Live E2E smoke test (dev server) | 32/32 checks pass — storefront pages/filters/search/sort/detail/404s; admin API CSRF 403 + unauthenticated 401; CUSTOMER role 403 + `/admin` redirect; admin CRUD create/update/delete for categories + products; duplicate slug 409; negative price 400; delete non-empty category 409; created data visible in store then gone after delete |
+| `npm run db:check` | still passes (10 categories / 20 products / 1 admin after E2E cleanup) |
+
+### Phase 4 as-built notes
+
+- **Catalog services** (`lib/services/categories.ts`, `lib/services/products.ts`): `listCategories`, `create/update/deleteCategory`; `listProducts` (filters: category slug, search `q` over name+description, min/max price, in-stock; sorts: `price-asc`, `price-desc`, `newest`, `name`; pagination), `getProductBySlug`, `create/update/deleteProduct`, `listAdminProducts`. All mutating DB calls run through `handleDbError` so Prisma errors become safe `AppError`s (P2002→409, P2003→409, P2025→404).
+- **Validation** (`lib/validation/catalog.ts`): Zod `.strict()` schemas for category create/update, product create/update, and the listing `productQuerySchema`. Slugs are validated (`^[a-z0-9]+(?:-[a-z0-9]+)*$`) or auto-generated from the name via `slugify`.
+- **Storefront pages**: `/products` (search/filter/sort bar + grid + link pagination), `/products/[slug]` (detail), `/categories`, `/categories/[slug]`. Listing pages are Server Components reading `searchParams` and rendering `ProductCard`/`Pagination`. Product images render a styled placeholder until the seed image files exist (Phase 9 uploads), via `lib/image.ts` `isPublicAsset`.
+- **Admin CRUD**: pages `/admin/products` and `/admin/categories` are Server Components calling `requireAdmin()` (re-verifying the DB role), rendering the client managers `ProductManager`/`CategoryManager` which talk to the admin APIs with the CSRF token. Deleting a category with products (409) or a product in a cart/order (409) is rejected with a friendly message.
+- **Admin APIs**: `app/api/admin/categories|products` (POST) and `...[id]` (PATCH/DELETE) — each verifies CSRF and `requireAdmin` server-side.
+
 ## 17. Unknowns / Assumptions
 
 - **Cart for guests:** v1 requires login before adding to cart (registration is quick; avoids a second anonymous-cart system). If guest carts are required later, they can be added via an anonymous session cart keyed to a cookie.
@@ -414,4 +434,23 @@ Phase 3 completeness checklist:
 - [x] Meaningful tests: password, session (tamper/expiry/role/secret), CSRF, Zod schemas, service integration on a temp SQLite DB (real migrations), role checks — 46 tests across 7 files
 - [x] Docs updated (§16c, §18c)
 
-**Next phase: Phase 4 — Product & category system.** Do not begin automatically — start it only when instructed.
+**Next phase: Phase 5 — Customer storefront.** Do not begin automatically — start it only when instructed.
+
+## 18d. Phase 4 handoff
+
+Phase 4 completeness checklist:
+
+- [x] Catalog validation schemas (`lib/validation/catalog.ts`, Zod `.strict()`, slug format, price/stock coercion)
+- [x] Category service: list/create/update/delete with auto-slug, duplicate-slug 409, delete-with-products 409 (`lib/services/categories.ts`)
+- [x] Product service: listing with category/search/price/in-stock filters, 4 sorts, pagination, active-only storefront, admin list, get by slug, CRUD, duplicate SKU/slug 409, unknown category 400, delete-in-cart/order 409 (`lib/services/products.ts`)
+- [x] Admin API CRUD for categories and products (POST `route.ts`, PATCH/DELETE `[id]/route.ts`) — CSRF + server-side `requireAdmin` on every route
+- [x] Storefront listing page `/products` with search/filter/sort bar and link-based pagination
+- [x] Product detail page `/products/[slug]` (breadcrumb, price, stock, SKU, category) with `generateMetadata` and 404 for unknown slugs
+- [x] Category index `/categories` and category detail `/categories/[slug]`
+- [x] Admin UI: `/admin/products` and `/admin/categories` with create form, inline edit, two-step delete confirm (client managers talk to the APIs)
+- [x] Error handling: P2003 FK mapping added to `lib/errors.ts`; all catalog mutations wrapped with `handleDbError`
+- [x] Tests: catalog validation (unit) + category/product service integration on temp SQLite — 94 tests across 10 files
+- [x] Live E2E (32 checks) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass
+- [x] Docs updated (§16d, §18d)
+
+**Next phase: Phase 5 — Customer storefront** (home page, nav/category browse polish, product cards, search UX, pagination styling, empty/loading/error states, responsive layout). Do not begin automatically — start it only when instructed.

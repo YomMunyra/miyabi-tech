@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
@@ -27,9 +28,23 @@ export default async function AdminPage() {
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         Signed in as {user.name} ({user.email}) with role {user.role}.
       </p>
-      <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-        Product, category, order and inventory management arrives in later phases.
-      </p>
+
+      <div className="mt-6 grid max-w-md grid-cols-1 gap-4 sm:grid-cols-2">
+        <Link
+          href="/admin/products"
+          className="rounded-lg border border-zinc-200 p-4 transition-shadow hover:shadow-md dark:border-zinc-800"
+        >
+          <h2 className="font-medium text-foreground">Products</h2>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Create, edit and delete products.</p>
+        </Link>
+        <Link
+          href="/admin/categories"
+          className="rounded-lg border border-zinc-200 p-4 transition-shadow hover:shadow-md dark:border-zinc-800"
+        >
+          <h2 className="font-medium text-foreground">Categories</h2>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Manage the product catalog categories.</p>
+        </Link>
+      </div>
 
       <div className="mt-8">
         <LogoutButton />

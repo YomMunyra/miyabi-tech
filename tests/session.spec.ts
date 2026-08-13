@@ -33,8 +33,11 @@ describe("signSessionToken / verifySessionToken", () => {
 
   it("returns null for a tampered token", async () => {
     const token = await signSessionToken(payload());
-    // Flip the last character so the signature no longer matches.
-    const tampered = token.slice(0, -1) + (token.endsWith("a") ? "b" : "a");
+    // Replace the signature segment entirely. (Flipping only the final
+    // character is unreliable — base64url padding bits can leave the decoded
+    // signature unchanged, so verification would still pass.)
+    const [header, body] = token.split(".");
+    const tampered = `${header}.${body}.${"x".repeat(20)}`;
     expect(await verifySessionToken(tampered)).toBeNull();
   });
 

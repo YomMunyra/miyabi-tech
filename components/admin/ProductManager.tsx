@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ImageManager } from "@/components/admin/ImageManager";
+import type { ImageRow } from "@/components/admin/ImageManager";
 
 // Client-side product manager for the admin area.
 //
-// Renders a create form and a list of product cards with inline edit and a
-// two-step delete confirm. Every action hits the admin API with the CSRF
-// token; the server persists to SQLite before the UI updates (no fake states).
+// Renders a create form and a list of product cards with inline edit, a
+// two-step delete confirm and a per-product image manager (Phase 9). Every
+// action hits the admin API with the CSRF token; the server persists to SQLite
+// before the UI updates (no fake states).
 
 export type AdminProductRow = {
   id: number;
@@ -21,6 +24,7 @@ export type AdminProductRow = {
   categoryId: number;
   categoryName: string;
   imageUrl: string | null;
+  images: ImageRow[];
 };
 
 type ApiProduct = {
@@ -33,7 +37,7 @@ type ApiProduct = {
   stock: number;
   isActive: boolean;
   category: { id: number; name: string };
-  images?: { url: string; alt: string | null }[];
+  images?: { id: number; url: string; alt: string | null; sortOrder: number; isPrimary: boolean }[];
 };
 
 const input =
@@ -56,7 +60,14 @@ function fromApi(product: ApiProduct): AdminProductRow {
     isActive: product.isActive,
     categoryId: product.category.id,
     categoryName: product.category.name,
-    imageUrl: product.images?.[0]?.url ?? null,
+    imageUrl: product.images?.find((image) => image.isPrimary)?.url ?? product.images?.[0]?.url ?? null,
+    images: (product.images ?? []).map((image) => ({
+      id: image.id,
+      url: image.url,
+      alt: image.alt,
+      sortOrder: image.sortOrder,
+      isPrimary: image.isPrimary,
+    })),
   };
 }
 
@@ -74,6 +85,7 @@ export function ProductManager({
   const [pending, setPending] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<number | null>(null);
+  const [expandedImagesId, setExpandedImagesId] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -287,6 +299,13 @@ export function ProductManager({
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedImagesId(expandedImagesId === row.id ? null : row.id)}
+                    className={buttonGhost}
+                  >
+                    {expandedImagesId === row.id ? "Hide images" : "Images"}
+                  </button>
                   <button type="button" onClick={() => setEditingId(row.id)} className={buttonGhost}>
                     Edit
                   </button>
@@ -302,6 +321,7 @@ export function ProductManager({
                 </div>
               </div>
             )}
+            {expandedImagesId === row.id && <ImageManager productId={row.id} images={row.images} />}
           </div>
         ))}
       </section>

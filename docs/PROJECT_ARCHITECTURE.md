@@ -2,12 +2,13 @@
 
 University-level full-stack e-commerce project for a gaming / computer-electronics store.
 
-Status: **Phase 8 — Inventory management complete**. Admin dashboard and remaining phases are still to come (Phases 9+).
+Status: **Phase 9 — Admin dashboard complete**. Validation/security/testing audit, UI/UX polish and final deployment prep are still to come (Phases 10–12).
 
 ---
 
 ## 1. Current Repository Status
 
+- **Phase 9 complete:** admin dashboard — real dashboard statistics (revenue excluding cancelled orders, order count + counts-by-status, average order value, units sold, top products, recent orders; all `Prisma.Decimal` server-side), admin order management (list at `/admin/orders`, detail with shipping/customer/items, and a status workflow `PENDING → PAID → PROCESSING → SHIPPED → DELIVERED` / `CANCELLED` validated in a transaction — invalid/redundant moves are 409), a customer directory at `/admin/customers` (order count + total spent, `passwordHash` never selected), and product image uploads to `public/uploads/products` (magic-byte + size + MIME validation, server-generated UUID file names, `ProductImage` rows with primary/sort-order invariants, per-image make-primary/remove). New admin APIs: `GET /api/admin/orders`, `GET|PATCH /api/admin/orders/[orderNumber]`, `GET /api/admin/customers`, `POST /api/admin/uploads`, `PATCH|DELETE /api/admin/images/[imageId]` — all CSRF + server-side `requireAdmin`. The product manager now has a per-product image manager.
 - **Phase 8 complete:** inventory management — admin-only `/admin/inventory` page with safe, audited stock adjustments (signed delta + required reason), per-product audit history at `/admin/inventory/[productId]`, a "Needs restocking" low-stock indicator on the admin dashboard and inventory page (driven by the same `LOW_STOCK_THRESHOLD` the storefront badges use), and stock-guard improvements: `adjustStock` runs in one transaction and can never push stock below zero (or above the ceiling), product-edit stock changes now record an `InventoryEvent` audit record too, and `POST /api/admin/inventory/[productId]` is gated by CSRF + server-side `requireAdmin`.
 - **Phase 7 complete:** checkout & orders — customer checkout page with address entry + live order summary, transactional order creation (single Prisma transaction: re-validate products/stock server-side → Order + OrderItem snapshots at DB prices → guarded stock decrement → InventoryEvent audit → address book → clear cart), order confirmation banner, order history + detail pages under `/account/orders`, `POST /api/checkout` + `GET /api/orders(/:orderNumber)` APIs, `/checkout` proxy gating. Money is `Prisma.Decimal` end-to-end; every total is computed server-side from the database.
 - **Phase 6 complete:** cart system — cart service + API (add/update/remove/clear, computed Decimal totals), `/cart` page with quantity stepper, add-to-cart on product detail, header badge, `/cart` proxy gating.
@@ -15,7 +16,7 @@ Status: **Phase 8 — Inventory management complete**. Admin dashboard and remai
 - **Phase 4 complete:** product & category system — catalog services with filters (category, price range, in-stock), search, sort (price asc/desc, newest, name) and pagination; storefront listing, search/filter bar, product detail and category pages; admin CRUD for categories and products (API + UI) gated by `requireAdmin` + CSRF; Zod validation and service-level error mapping; unit + integration tests.
 - **Phase 3 complete:** registration/login/logout with bcryptjs + Zod, signed JWT sessions (`jose` HS256, HttpOnly cookie), `proxy.ts` route gating for `/account` and `/admin`, double-submit-cookie CSRF protection on all `/api` mutations, server-side `requireUser`/`requireAdmin` helpers, functional login/register pages, auth for the seeded admin, and unit/integration tests for the auth primitives.
 - **Phase 2 foundation still in place:** Next.js 16.3.0 scaffold, Prisma 7 + SQLite (libsql), schema/migrations, seed (10 categories, 20 products, 1 admin), Prisma client singleton, error-handling foundation, DB verification script.
-- Git repository initialized; commits created for Phases 3–7 (Phase 8 is not yet committed).
+- Git repository initialized; commits created for Phases 3–8 (Phase 9 is not yet committed).
 
 ## 2. Current Technology Stack
 
@@ -297,8 +298,8 @@ Phase order chosen so each phase lands on a working app:
    : checkout form, address entry/book, transactional order creation, confirmation, order history/detail.
 8. **Phase 8 — Inventory management** *(complete)*
    : admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements.
-9. **Phase 9 — Admin dashboard**
-   : product/category/order/customer management UI, image upload, order status updates, sales stats.
+9. **Phase 9 — Admin dashboard** *(complete)*
+   : dashboard stats, admin order management + status workflow, customer directory, product image uploads, product manager image UI.
 10. **Phase 10 — Validation, security, testing, error handling**
     : full test pass (unit/integration, optional Playwright), input/output hardening audit, generic error messages, rate-limit review.
 11. **Phase 11 — UI/UX polish**
@@ -500,7 +501,7 @@ Phase 4 completeness checklist:
 - [x] Live E2E (32 checks) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass
 - [x] Docs updated (§16d, §18d)
 
-**Next phase: Phase 9 — Admin dashboard.** Do not begin automatically — start it only when instructed.
+**Next phase: Phase 10 — Validation, security, testing, error handling.** Do not begin automatically — start it only when instructed.
 
 ## 18e. Phase 5 handoff
 
@@ -522,7 +523,7 @@ Phase 5 completeness checklist:
 - [x] Phase 1–4 functionality re-verified (auth gating, CSRF, admin CRUD, listing/filter/detail)
 - [x] Docs updated (§16e, §18e)
 
-**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 10 — Validation, security, testing, error handling** (full test pass, input/output hardening audit, generic error messages, rate-limit review). Do not begin automatically — start it only when instructed.
 
 ## 18f. Phase 6 handoff
 
@@ -541,7 +542,7 @@ Phase 6 completeness checklist:
 - [x] `npm run lint`/`typecheck`/`test`/`build` (19 routes incl. `/cart` + 2 cart API routes)/`db:check` all pass
 - [x] Docs updated (§16f, §18f)
 
-**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 10 — Validation, security, testing, error handling** (full test pass, input/output hardening audit, generic error messages, rate-limit review). Do not begin automatically — start it only when instructed.
 
 ## 16g. Phase 7 verification (all passed)
 
@@ -576,7 +577,7 @@ Phase 7 completeness checklist:
 - [x] Live E2E (28 checks, dev server) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass; E2E users/orders cleaned from the dev DB afterwards
 - [x] Docs updated (§16g, §18g)
 
-**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 10 — Validation, security, testing, error handling** (full test pass, input/output hardening audit, generic error messages, rate-limit review). Do not begin automatically — start it only when instructed.
 
 ## 16h. Phase 8 verification (all passed)
 
@@ -617,4 +618,53 @@ Phase 8 completeness checklist:
 - [x] Live E2E (25 inventory checks + 28 checkout regression checks, dev server) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass; E2E data cleaned afterwards
 - [x] Docs updated (§16h, §18h)
 
-**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 10 — Validation, security, testing, error handling** (full test pass, input/output hardening audit, generic error messages, rate-limit review). Do not begin automatically — start it only when instructed.
+
+## 16i. Phase 9 verification (all passed)
+
+| Check | Command / method | Result |
+|---|---|---|
+| Lint | `npm run lint` | passed |
+| Typecheck | `npm run typecheck` | passed |
+| Tests | `npm run test` | 196 passed (18 files, incl. 40 new Phase 9 integration tests: 17 admin-orders, 4 dashboard-stats, 3 customers-service, 16 image-upload) |
+| Production build | `npm run build` | 31 routes incl. `/admin/orders`, `/admin/orders/[orderNumber]`, `/admin/customers`, `GET /api/admin/orders`, `GET\|PATCH /api/admin/orders/[orderNumber]`, `GET /api/admin/customers`, `POST /api/admin/uploads`, `PATCH\|DELETE /api/admin/images/[imageId]` |
+| DB foundation | `npm run db:check` | categories=10 products=20 users=1 (admin), product 1 stock 14 |
+| Live E2E — admin dashboard (dev server, port 3127, curl + cookie jars) | 38 checks | all passed: admin login; customer registers + places 2 orders; customer `GET /api/admin/orders` → 403; customer PATCH order status → 403; customer `/admin/orders` → 307 to `/account`; anonymous upload → 401; admin upload without CSRF → 403; orders API lists both orders with no `passwordHash`; orders page lists orders + customer; order detail shows customer/shipping/items/totals; `PENDING → PAID` → 200 with next transitions `PROCESSING,CANCELLED`; detail page shows Paid badge; invalid `PENDING → SHIPPED` → 409; redundant same-status → 409; nonexistent order → 404; forged payload → 400; customer account history reflects the admin-updated status; dashboard revenue = 2019.99 (two orders, cancelled excluded), recent order link + top products; customers page + API list the customer without `passwordHash`, total spent correct; PNG upload → 200 with UUID url (non-primary since the seed image is primary); uploaded file exists on disk; make-primary → storefront renders the uploaded image; second upload sorted after; delete removes the row + file; fake-PNG upload → 400; >5 MB upload → 400; upload to nonexistent product → 404 |
+| Live E2E — checkout regression (Phase 7 harness) | 28 checks | all passed — Phase 1–9 functionality intact |
+| E2E cleanup | `cleanup-admin.ts` + Phase 7 cleanup | E2E users/orders/events/products/uploads removed; DB back to 10/20/1, product 1 stock 14, `public/uploads/products` empty |
+
+### 16i.1 Admin order management as-built
+
+- **Workflow** (`lib/services/admin-orders.ts`): `PENDING → PAID → PROCESSING → SHIPPED → DELIVERED`, with `CANCELLED` reachable from `PENDING`/`PAID`/`PROCESSING` (`allowedTransitions`). `updateOrderStatus` re-reads the order inside ONE transaction, validates the transition, and updates — a concurrent move cannot double-win; invalid or redundant moves throw 409 with the allowed list; the order identity comes from the URL path.
+- **Validation** (`lib/validation/admin.ts`): Zod `.strict()` — `status` must be a known `OrderStatus`; forged `orderNumber`/`userId`/`adminId`/`role`/`total` fields are rejected outright.
+- **APIs**: `GET /api/admin/orders` (list, newest first, capped), `GET \| PATCH /api/admin/orders/[orderNumber]` (detail / status). All CSRF + server-side `requireAdmin`.
+- **Pages**: `/admin/orders` (table with customer, items, total, `StatusBadge`), `/admin/orders/[orderNumber]` (customer + shipping + line items + totals, and an `OrderStatusManager` client component whose buttons come from the server-computed allowed transitions).
+- **Customers** (`lib/services/admin-customers.ts`): `listCustomers` selects only safe fields (`passwordHash` is never read) and computes order count + total spent (excluding CANCELLED) from the order snapshots.
+
+### 16i.2 Dashboard statistics as-built
+
+- **`getDashboardStats`** (`lib/services/stats.ts`): total revenue = Σ order `total` where status ≠ CANCELLED; order count + counts-by-status (groupBy); average order value = revenue / non-cancelled order count; units sold = Σ order item quantities in non-cancelled orders; top 5 products by quantity sold; 6 most recent orders. All money is `Prisma.Decimal` computed from the frozen order totals — never current product prices, never floats.
+
+### 16i.3 Image uploads as-built
+
+- **Validation** (`lib/image.ts`): `detectImageType` sniffs the leading bytes (PNG/JPEG/GIF/WebP; WebP requires the `RIFF`+`WEBP` signature); `validateImageUpload` enforces a non-empty body, a 5 MB ceiling and a known signature — the client file name and MIME type are never trusted, so a renamed `.exe` is rejected.
+- **Storage** (`lib/services/uploads.ts`): files land in `public/uploads/products` (git-ignored) under a server-generated `randomUUID().ext` name — no user-controlled path; each upload creates a `ProductImage` row (first image of a product becomes primary, later uploads sort after it); `setPrimaryImage`/`deleteImage` preserve the invariant (deleting the primary promotes the next image and removes the file). The directory is injectable so tests use a temp folder.
+- **APIs**: `POST /api/admin/uploads` (multipart `file` + `productId`, CSRF + `requireAdmin`, product existence re-checked) returns `{ image, images }`; `PATCH \| DELETE /api/admin/images/[imageId]` manage the primary image / remove.
+- **UI**: `components/admin/ImageManager.tsx` renders thumbnails with make-primary/remove and an upload form, refreshed from the server response; integrated into each product row of `ProductManager` (listAdminProducts now returns the full image list).
+
+## 18i. Phase 9 handoff
+
+Phase 9 completeness checklist:
+
+- [x] Order status validation (`lib/validation/admin.ts`, Zod `.strict()`): known `OrderStatus` only; forged identity/money fields rejected
+- [x] Admin order service (`lib/services/admin-orders.ts`): `listAllOrders` (newest first, item counts, customer), `getAdminOrder` (full snapshot + items), `updateOrderStatus` (documented workflow validated inside ONE transaction; 409 for invalid/redundant moves; 404 missing; 400 bad payload), `allowedTransitions` for the UI
+- [x] APIs: `GET /api/admin/orders`, `GET|PATCH /api/admin/orders/[orderNumber]` — CSRF + server-side `requireAdmin`; order identity from URL path, never the body
+- [x] Admin UI: `/admin/orders` list + `/admin/orders/[orderNumber]` detail with `OrderStatusManager` (server-derived transitions, CSRF, status badge), Orders link in the admin nav
+- [x] Customer directory: `listCustomers` (`lib/services/admin-customers.ts`) never selects `passwordHash`; `/admin/customers` page + `GET /api/admin/customers` show name/email/role/joined/orders/total-spent (cancelled orders excluded)
+- [x] Dashboard stats: `getDashboardStats` (`lib/services/stats.ts`) — revenue (excl. cancelled), order counts by status, average order value, units sold, top products, recent orders; all `Prisma.Decimal` from order snapshots; `/admin` rewritten as the dashboard with stat cards, recent orders, top products, low-stock panel
+- [x] Image uploads: magic-byte + size validation (`lib/image.ts`), UUID file names, `public/uploads/products` (git-ignored), `ProductImage` primary/sort-order invariants, `POST /api/admin/uploads` + `PATCH|DELETE /api/admin/images/[imageId]`, per-product `ImageManager` in `ProductManager`
+- [x] Tests: 40 new integration tests across 4 files (admin-orders 17, dashboard-stats 4, customers-service 3, image-upload 16) — 196 tests across 18 files
+- [x] Live E2E (38 admin-dashboard checks + 28 checkout regression checks, dev server) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass; E2E users/orders/events/products/uploads cleaned, DB back to 10/20/1
+- [x] Docs updated (§16i, §18i)
+
+**Next phase: Phase 10 — Validation, security, testing, error handling** (full test pass, input/output hardening audit, generic error messages, rate-limit review). Do not begin automatically — start it only when instructed.

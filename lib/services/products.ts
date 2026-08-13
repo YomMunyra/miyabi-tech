@@ -102,12 +102,13 @@ export async function getProductById(id: number, db: PrismaClient = prisma) {
 }
 
 // Admin listing — includes inactive products (the storefront list does not).
+// Returns the full image list (Phase 9) so the admin row can manage uploads.
 export async function listAdminProducts(db: PrismaClient = prisma) {
   return db.product.findMany({
     orderBy: { createdAt: "desc" },
     include: {
       category: { select: { id: true, name: true } },
-      images: { where: { isPrimary: true }, take: 1 },
+      images: { orderBy: { sortOrder: "asc" } },
     },
   });
 }

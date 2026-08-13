@@ -35,7 +35,14 @@ export default async function AdminProductsPage() {
     isActive: product.isActive,
     categoryId: product.category.id,
     categoryName: product.category.name,
-    imageUrl: product.images[0]?.url ?? null,
+    imageUrl: product.images.find((image) => image.isPrimary)?.url ?? product.images[0]?.url ?? null,
+    images: product.images.map((image) => ({
+      id: image.id,
+      url: image.url,
+      alt: image.alt,
+      sortOrder: image.sortOrder,
+      isPrimary: image.isPrimary,
+    })),
   }));
 
   return (

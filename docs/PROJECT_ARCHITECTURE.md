@@ -2,19 +2,20 @@
 
 University-level full-stack e-commerce project for a gaming / computer-electronics store.
 
-Status: **Phase 7 — Checkout & orders complete**. Inventory management, admin dashboard and remaining phases are still to come (Phases 8–9).
+Status: **Phase 8 — Inventory management complete**. Admin dashboard and remaining phases are still to come (Phases 9+).
 
 ---
 
 ## 1. Current Repository Status
 
+- **Phase 8 complete:** inventory management — admin-only `/admin/inventory` page with safe, audited stock adjustments (signed delta + required reason), per-product audit history at `/admin/inventory/[productId]`, a "Needs restocking" low-stock indicator on the admin dashboard and inventory page (driven by the same `LOW_STOCK_THRESHOLD` the storefront badges use), and stock-guard improvements: `adjustStock` runs in one transaction and can never push stock below zero (or above the ceiling), product-edit stock changes now record an `InventoryEvent` audit record too, and `POST /api/admin/inventory/[productId]` is gated by CSRF + server-side `requireAdmin`.
 - **Phase 7 complete:** checkout & orders — customer checkout page with address entry + live order summary, transactional order creation (single Prisma transaction: re-validate products/stock server-side → Order + OrderItem snapshots at DB prices → guarded stock decrement → InventoryEvent audit → address book → clear cart), order confirmation banner, order history + detail pages under `/account/orders`, `POST /api/checkout` + `GET /api/orders(/:orderNumber)` APIs, `/checkout` proxy gating. Money is `Prisma.Decimal` end-to-end; every total is computed server-side from the database.
 - **Phase 6 complete:** cart system — cart service + API (add/update/remove/clear, computed Decimal totals), `/cart` page with quantity stepper, add-to-cart on product detail, header badge, `/cart` proxy gating.
 - **Phase 5 complete:** customer storefront — home page (hero, "shop by category", new arrivals) replacing the scaffold template; polished storefront shell (sticky header with nav + header search + account/admin links, category browse strip, footer); search UX via header and listing pages; product cards with in/low/out-of-stock badges; empty/loading/error/not-found states (EmptyState, loading.tsx skeletons, error.tsx boundary, store not-found page); responsive layout; stock-status presentation helper with unit tests.
 - **Phase 4 complete:** product & category system — catalog services with filters (category, price range, in-stock), search, sort (price asc/desc, newest, name) and pagination; storefront listing, search/filter bar, product detail and category pages; admin CRUD for categories and products (API + UI) gated by `requireAdmin` + CSRF; Zod validation and service-level error mapping; unit + integration tests.
 - **Phase 3 complete:** registration/login/logout with bcryptjs + Zod, signed JWT sessions (`jose` HS256, HttpOnly cookie), `proxy.ts` route gating for `/account` and `/admin`, double-submit-cookie CSRF protection on all `/api` mutations, server-side `requireUser`/`requireAdmin` helpers, functional login/register pages, auth for the seeded admin, and unit/integration tests for the auth primitives.
 - **Phase 2 foundation still in place:** Next.js 16.3.0 scaffold, Prisma 7 + SQLite (libsql), schema/migrations, seed (10 categories, 20 products, 1 admin), Prisma client singleton, error-handling foundation, DB verification script.
-- Git repository initialized; commits created for Phases 3–6 (Phase 7 is not yet committed).
+- Git repository initialized; commits created for Phases 3–7 (Phase 8 is not yet committed).
 
 ## 2. Current Technology Stack
 
@@ -294,7 +295,7 @@ Phase order chosen so each phase lands on a working app:
    : cart service + API, add/update/remove, totals, cart UI with quantity controls.
 7. **Phase 7 — Checkout & orders** *(complete)*
    : checkout form, address entry/book, transactional order creation, confirmation, order history/detail.
-8. **Phase 8 — Inventory management**
+8. **Phase 8 — Inventory management** *(complete)*
    : admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements.
 9. **Phase 9 — Admin dashboard**
    : product/category/order/customer management UI, image upload, order status updates, sales stats.
@@ -499,7 +500,7 @@ Phase 4 completeness checklist:
 - [x] Live E2E (32 checks) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass
 - [x] Docs updated (§16d, §18d)
 
-**Next phase: Phase 8 — Inventory management.** Do not begin automatically — start it only when instructed.
+**Next phase: Phase 9 — Admin dashboard.** Do not begin automatically — start it only when instructed.
 
 ## 18e. Phase 5 handoff
 
@@ -521,7 +522,7 @@ Phase 5 completeness checklist:
 - [x] Phase 1–4 functionality re-verified (auth gating, CSRF, admin CRUD, listing/filter/detail)
 - [x] Docs updated (§16e, §18e)
 
-**Next phase: Phase 8 — Inventory management** (admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.
 
 ## 18f. Phase 6 handoff
 
@@ -540,7 +541,7 @@ Phase 6 completeness checklist:
 - [x] `npm run lint`/`typecheck`/`test`/`build` (19 routes incl. `/cart` + 2 cart API routes)/`db:check` all pass
 - [x] Docs updated (§16f, §18f)
 
-**Next phase: Phase 8 — Inventory management** (admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.
 
 ## 16g. Phase 7 verification (all passed)
 
@@ -575,4 +576,45 @@ Phase 7 completeness checklist:
 - [x] Live E2E (28 checks, dev server) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass; E2E users/orders cleaned from the dev DB afterwards
 - [x] Docs updated (§16g, §18g)
 
-**Next phase: Phase 8 — Inventory management** (admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.
+
+## 16h. Phase 8 verification (all passed)
+
+| Check | Command / method | Result |
+|---|---|---|
+| Lint | `npm run lint` | passed |
+| Typecheck | `npm run typecheck` | passed |
+| Tests | `npm run test` | 156 passed (14 files, incl. 22 inventory-service integration tests) |
+| Production build | `npm run build` | 26 routes incl. `/admin/inventory`, `/admin/inventory/[productId]`, `POST /api/admin/inventory/[productId]` |
+| DB foundation | `npm run db:check` | categories=10 products=20 users=1 (admin) |
+| Live E2E — inventory (dev server, port 3127, curl + cookie jars) | 25 checks | all passed: admin login; dedicated E2E product created; customer adjustment → 403; customer `/admin/inventory` → 307 to `/account`; anonymous adjustment → 401; no-CSRF → 403; +5 → stock 15; −3 → stock 12; decrement below zero → 409 with stock + audit rollback; zero delta → 400; too-short reason → 400; forged `productId`/`adminId`/`userId`/`role`/`stock` → 400; nonexistent product → 404; storefront reflects adjusted stock; history page shows reasons + admin name; product-edit stock change audited; "Needs restocking" indicator on dashboard + inventory page; storefront "Only 3 left" matches low-stock; checkout decrement recorded as `order <number>` event |
+| Live E2E — checkout regression (Phase 7 harness) | 28 checks | all passed — Phase 1–7 functionality intact |
+| E2E cleanup | `cleanup-inventory.ts` + Phase 7 cleanup | E2E products/users/orders/events removed; DB back to 10/20/1, product 1 stock 14 |
+
+### 16h.1 Inventory service as-built
+
+- **`adjustStock(adminId, productId, input, db)`** (`lib/services/inventory.ts`) runs in ONE `prisma.$transaction`:
+  - re-reads the product fresh (nonexistent → 404),
+  - applies the change with a **guarded `updateMany`** — `WHERE stock >= -delta` for decrements (never below zero) and `WHERE stock <= MAX_STOCK - delta` for increments (never above the 1,000,000 ceiling) — so a concurrent checkout/adjustment that moves stock first makes the guarded update match 0 rows and the whole adjustment rolls back with a 409,
+  - writes the `InventoryEvent` (`delta`, `reason`, `adminId`) in the same transaction, so a stock change can never exist without its audit record; the admin id always comes from the session.
+- **Validation** (`lib/validation/inventory.ts`): Zod `.strict()` — `delta` is a nonzero integer bounded to ±1,000,000; `reason` is required (3–500 chars); forged `productId`/`adminId`/`userId`/`role`/`stock` fields are rejected outright.
+- **API** (`app/api/admin/inventory/[productId]/route.ts`): `POST`, product id from URL, CSRF + server-side `requireAdmin`, admin id from session.
+- **Product-edit audit** (`lib/services/products.ts` `updateProduct`): when an admin changes `stock` via the product edit form, the update and a `"stock set to N via product edit"` event commit in one transaction (`adminId` passed from the route handler). Calls without `adminId` keep the old behaviour (no event) — backward compatible.
+- **Low-stock indicator**: `listLowStockProducts` (stock ≤ `LOW_STOCK_THRESHOLD`, ascending) drives the amber "Needs restocking" panel on `/admin` and `/admin/inventory`; the storefront badges read the same threshold via `stockStatus`, so the indicator and the storefront always agree.
+- **Audit history**: `/admin/inventory/[productId]` renders the full per-product trail (delta, reason, admin name or "System", timestamp) newest-first; checkout's `order <number>` events appear in the same history.
+
+## 18h. Phase 8 handoff
+
+Phase 8 completeness checklist:
+
+- [x] Inventory validation (`lib/validation/inventory.ts`, Zod `.strict()`): signed `delta` (nonzero int, bounded), required `reason`, forged identity/stock fields rejected
+- [x] Inventory service (`lib/services/inventory.ts`): transactional `adjustStock` (fresh re-read, guarded ± updates — never below zero / never above ceiling, `InventoryEvent` with `adminId` in the same transaction), `listLowStockProducts` (threshold-driven), `listInventoryHistory` (per-product, newest first, admin info)
+- [x] API: `POST /api/admin/inventory/[productId]` — CSRF + server-side `requireAdmin`; product id from URL, admin id from session
+- [x] Product-edit stock changes audited: `updateProduct` accepts `adminId` and records a "via product edit" event in the same transaction; admin product route passes the session admin id (backward compatible)
+- [x] Admin UI: `/admin/inventory` (per-product adjust form with delta + reason, stock/status badges, "Needs restocking" panel), `/admin/inventory/[productId]` (audit history), Inventory link in the admin nav, low-stock indicator on the admin dashboard
+- [x] Storefront consistency: adjustments immediately reflected on product pages and badges (single `stockStatus`/`LOW_STOCK_THRESHOLD` source)
+- [x] Tests: inventory service integration on temp SQLite (22 tests) — adjust +/−, to-zero, below-zero 409 with rollback, concurrent decrements never go negative, 404, forged payload 400, validation unit tests, audit event creation (admin + reason), checkout events in the same history, product-edit audit (with/without adminId, no-op when unchanged), low-stock listing, history ordering — 156 tests across 14 files
+- [x] Live E2E (25 inventory checks + 28 checkout regression checks, dev server) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass; E2E data cleaned afterwards
+- [x] Docs updated (§16h, §18h)
+
+**Next phase: Phase 9 — Admin dashboard** (product/category/order/customer management UI, image upload, order status updates, sales stats). Do not begin automatically — start it only when instructed.

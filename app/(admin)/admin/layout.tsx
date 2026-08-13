@@ -19,6 +19,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/categories" className={link}>
             Categories
           </Link>
+          <Link href="/admin/inventory" className={link}>
+            Inventory
+          </Link>
           <Link href="/" className={`${link} ml-auto`}>
             Back to store
           </Link>

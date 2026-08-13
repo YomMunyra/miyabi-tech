@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifyCsrf } from "@/lib/csrf";
 import { requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { deleteProduct, updateProduct } from "@/lib/services/products";
 import { toSafeError } from "@/lib/errors";
 
@@ -18,7 +19,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!(await verifyCsrf(request))) {
       return NextResponse.json({ error: "Invalid or missing CSRF token." }, { status: 403 });
     }
-    await requireAdmin();
+    const admin = await requireAdmin();
 
     const id = parseId((await params).id);
     if (id === null) {
@@ -26,7 +27,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     const body = await request.json().catch(() => null);
-    const product = await updateProduct(id, body);
+    const product = await updateProduct(id, body, prisma, admin.id);
     return NextResponse.json({ product });
   } catch (error) {
     const safe = toSafeError(error, "Could not update the product.");

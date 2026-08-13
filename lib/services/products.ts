@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/app/generated/prisma/client";
 import { AppError, handleDbError, NotFoundError } from "@/lib/errors";
 import { productCreateSchema, productQuerySchema, productUpdateSchema } from "@/lib/validation/catalog";
+import { PRODUCT_EDIT_REASON } from "@/lib/services/inventory";
 import { slugify } from "@/lib/slugify";
 import type { PrismaClient } from "@/app/generated/prisma/client";
 import type { ProductQuery, SortKey } from "@/lib/validation/catalog";
@@ -151,7 +152,15 @@ export async function createProduct(input: unknown, db: PrismaClient = prisma) {
   );
 }
 
-export async function updateProduct(id: number, input: unknown, db: PrismaClient = prisma) {
+// Updates a product. When `adminId` is provided and the stock value changes,
+// the update and its InventoryEvent audit record commit in one transaction
+// (Phase 8 — every manual stock change is audited, see docs §7.2).
+export async function updateProduct(
+  id: number,
+  input: unknown,
+  db: PrismaClient = prisma,
+  adminId?: number,
+) {
   const existing = await db.product.findUnique({ where: { id } });
   if (!existing) throw new NotFoundError("Product not found.");
 
@@ -174,7 +183,24 @@ export async function updateProduct(id: number, input: unknown, db: PrismaClient
   if (parsed.data.isActive !== undefined) data.isActive = parsed.data.isActive;
   if (parsed.data.categoryId !== undefined) data.category = { connect: { id: parsed.data.categoryId } };
 
-  return handleDbError(() => db.product.update({ where: { id }, data, select: summarySelect }));
+  const stockChanged = parsed.data.stock !== undefined && parsed.data.stock !== existing.stock;
+
+  return handleDbError(() =>
+    db.$transaction(async (tx) => {
+      const updated = await tx.product.update({ where: { id }, data, select: summarySelect });
+      if (stockChanged && adminId !== undefined) {
+        await tx.inventoryEvent.create({
+          data: {
+            productId: id,
+            delta: parsed.data.stock! - existing.stock,
+            reason: PRODUCT_EDIT_REASON(parsed.data.stock!),
+            adminId,
+          },
+        });
+      }
+      return updated;
+    }),
+  );
 }
 
 export async function deleteProduct(id: number, db: PrismaClient = prisma): Promise<void> {

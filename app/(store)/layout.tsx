@@ -14,7 +14,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-full flex-col">
       <StoreHeader user={user} categories={categories} cartCount={cartCount} />
-      <div className="flex flex-1 flex-col">{children}</div>
+      <div id="main-content" className="flex flex-1 flex-col">
+        {children}
+      </div>
       <StoreFooter />
     </div>
   );

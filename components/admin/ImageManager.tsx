@@ -20,7 +20,7 @@ export type ImageRow = {
 };
 
 const buttonGhost =
-  "rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800";
+  "rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-300";
 
 export function ImageManager({ productId, images }: { productId: number; images: ImageRow[] }) {
   const router = useRouter();
@@ -117,7 +117,7 @@ export function ImageManager({ productId, images }: { productId: number; images:
   return (
     <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
       <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Images</h4>
-      {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
       {rows.length === 0 ? (
         <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No images yet.</p>
       ) : (

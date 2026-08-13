@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/store/StatusBadge";
 // UI can never drift from the workflow.
 
 const buttonPrimary =
-  "rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
+  "rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-300";
 
 export function OrderStatusManager({
   orderNumber,
@@ -75,7 +75,11 @@ export function OrderStatusManager({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={status} />
-        {error && <span className="text-sm text-red-600 dark:text-red-400">{error}</span>}
+        {error && (
+          <span role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {error}
+          </span>
+        )}
       </div>
       {allowed.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">

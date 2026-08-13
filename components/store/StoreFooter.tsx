@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const heading =
   "text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
-const item = "text-sm text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100";
+const item = "text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:text-zinc-400 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-300";
 
 export function StoreFooter() {
   return (

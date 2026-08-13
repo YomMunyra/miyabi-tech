@@ -26,9 +26,9 @@ export type InventoryRow = {
 };
 
 const input =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300";
 const buttonPrimary =
-  "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
+  "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-300";
 const label = "text-xs font-medium uppercase tracking-wide text-zinc-500";
 
 function stockBadge(stock: number) {
@@ -108,7 +108,7 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
 
   return (
     <div className="mt-6 flex flex-col gap-4">
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {rows.length === 0 && <p className="text-sm text-zinc-500 dark:text-zinc-400">No products yet.</p>}
 
       {rows.map((row) => (
@@ -140,7 +140,7 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
             </label>
             <label className="flex flex-col gap-1">
               <span className={label}>Reason</span>
-              <input name="reason" required minLength={3} maxLength={500} placeholder="e.g. restock shipment INB-2041" className={input} />
+              <input name="reason" required minLength={3} maxLength={500} placeholder="e.g. restock shipment INB-2041…" className={input} />
             </label>
             <div className="flex items-end gap-2">
               <button type="submit" disabled={pendingId === row.id || !csrfToken} className={buttonPrimary}>

@@ -39,7 +39,7 @@ export function QuantityStepper({
   }
 
   const step =
-    "flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 text-lg transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
+    "flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 text-lg transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-300";
 
   return (
     <div className="inline-flex items-center gap-1" aria-label="Quantity">
@@ -60,7 +60,7 @@ export function QuantityStepper({
             event.currentTarget.blur();
           }
         }}
-        className="h-9 w-14 rounded-md border border-zinc-300 text-center text-sm focus:border-zinc-500 focus:outline-none disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900"
+        className="h-9 w-14 rounded-md border border-zinc-300 text-center text-sm focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300"
         aria-label="Quantity value"
       />
       <button type="button" className={step} onClick={() => commit(value + 1)} disabled={disabled || value >= max} aria-label="Increase quantity">

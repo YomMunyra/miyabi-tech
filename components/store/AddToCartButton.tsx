@@ -74,7 +74,7 @@ export function AddToCartButton({
   }
 
   const base =
-    "rounded-md px-6 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+    "rounded-md px-6 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:outline-zinc-300";
 
   return (
     <div className="mt-6">
@@ -98,7 +98,7 @@ export function AddToCartButton({
       </button>
 
       {state === "added" && (
-        <p className="mt-2 text-sm text-emerald-600 dark:text-emerald-400">
+        <p role="status" className="mt-2 text-sm text-emerald-600 dark:text-emerald-400">
           Added to your cart.{" "}
           <Link href="/cart" className="font-medium underline">
             View cart
@@ -107,7 +107,7 @@ export function AddToCartButton({
       )}
 
       {needLogin && (
-        <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">
+        <p role="status" className="mt-2 text-sm text-amber-600 dark:text-amber-400">
           Please{" "}
           <Link href="/account/login?next=/products" className="font-medium underline">
             sign in
@@ -116,7 +116,11 @@ export function AddToCartButton({
         </p>
       )}
 
-      {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

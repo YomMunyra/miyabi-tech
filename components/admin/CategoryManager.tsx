@@ -19,11 +19,11 @@ export type AdminCategoryRow = {
 };
 
 const input =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300";
 const buttonPrimary =
-  "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
+  "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-300";
 const buttonGhost =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-300";
 const label = "text-xs font-medium uppercase tracking-wide text-zinc-500";
 
 export function CategoryManager({ categories }: { categories: AdminCategoryRow[] }) {
@@ -130,14 +130,14 @@ export function CategoryManager({ categories }: { categories: AdminCategoryRow[]
 
   return (
     <div className="mt-6 flex flex-col gap-8">
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <section>
         <h2 className="text-lg font-medium text-foreground">Add category</h2>
         <form onSubmit={handleCreate} className="mt-3 grid grid-cols-1 gap-3 rounded-lg border border-zinc-200 p-4 sm:grid-cols-2 dark:border-zinc-800">
           <label className="flex flex-col gap-1">
             <span className={label}>Name</span>
-            <input name="name" required minLength={2} maxLength={100} className={input} placeholder="e.g. Power Supplies" />
+            <input name="name" required minLength={2} maxLength={100} className={input} placeholder="e.g. Power Supplies…" />
           </label>
           <div className="flex items-end">
             <button type="submit" disabled={pending || !csrfToken} className={buttonPrimary}>

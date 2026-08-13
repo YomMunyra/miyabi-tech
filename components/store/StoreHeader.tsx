@@ -11,7 +11,7 @@ import type { CategorySummary } from "@/lib/services/categories";
 import { SearchBar } from "./SearchBar";
 
 const link =
-  "text-sm text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100";
+  "text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:text-zinc-400 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-300";
 
 export function StoreHeader({
   user,

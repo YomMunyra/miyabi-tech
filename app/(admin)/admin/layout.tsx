@@ -4,13 +4,16 @@ import Link from "next/link";
 // gated by proxy.ts and every page re-checks with requireAdmin().
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const link =
-    "text-sm text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100";
+    "whitespace-nowrap text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:text-zinc-400 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-300";
 
   return (
     <div className="flex min-h-full flex-col">
       <header className="border-b border-zinc-200 dark:border-zinc-800">
-        <nav className="mx-auto flex w-full max-w-6xl items-center gap-6 px-4 py-3">
-          <Link href="/admin" className="text-sm font-semibold text-foreground">
+        <nav
+          className="mx-auto flex w-full max-w-6xl items-center gap-6 overflow-x-auto px-4 py-3"
+          aria-label="Admin navigation"
+        >
+          <Link href="/admin" className="text-sm font-semibold text-foreground whitespace-nowrap">
             Miyabi Admin
           </Link>
           <Link href="/admin/products" className={link}>
@@ -33,7 +36,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
         </nav>
       </header>
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main id="main-content" className="flex flex-1 flex-col">
+        {children}
+      </main>
     </div>
   );
 }

@@ -14,8 +14,20 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { AppError } from "@/lib/errors";
 
-export function isPublicAsset(url: string): boolean {
+// Defense-in-depth path check: only plain absolute URLs within the public
+// directory are ever probed. `isPublicAsset` resolves `public + url`, so a
+// URL containing `..` (or an otherwise non-absolute path) could otherwise
+// escape the web root. URLs are stored by the seed (`/images/...`) and by the
+// upload service (`/uploads/products/<uuid>.<ext>`), both of which pass.
+export function isSafePublicAssetUrl(url: string): boolean {
   if (!url || !url.startsWith("/")) return false;
+  if (url.includes("\\")) return false;
+  if (url.split("/").includes("..")) return false;
+  return true;
+}
+
+export function isPublicAsset(url: string): boolean {
+  if (!isSafePublicAssetUrl(url)) return false;
   try {
     return existsSync(join(process.cwd(), "public", url));
   } catch {
@@ -24,6 +36,16 @@ export function isPublicAsset(url: string): boolean {
 }
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
+// Throws a 400 AppError when a declared file size exceeds the upload ceiling.
+// Shared by the upload route (which checks `file.size` BEFORE buffering any
+// bytes — Phase 10 hardening) and by `validateImageUpload` (which checks the
+// already-read buffer), so the size rule and its message live in one place.
+export function assertUploadSize(size: number): void {
+  if (size > MAX_UPLOAD_BYTES) {
+    throw new AppError(`Image is too large. The maximum size is ${MAX_UPLOAD_BYTES / (1024 * 1024)} MB.`, 400);
+  }
+}
 
 export type ImageFileType = { mime: string; ext: string };
 
@@ -53,9 +75,7 @@ export function validateImageUpload(buffer: Uint8Array): ImageFileType {
   if (buffer.byteLength === 0) {
     throw new AppError("Please choose an image to upload.", 400);
   }
-  if (buffer.byteLength > MAX_UPLOAD_BYTES) {
-    throw new AppError(`Image is too large. The maximum size is ${MAX_UPLOAD_BYTES / (1024 * 1024)} MB.`, 400);
-  }
+  assertUploadSize(buffer.byteLength);
   const type = detectImageType(buffer);
   if (!type) {
     throw new AppError("Unsupported file type. Upload a PNG, JPEG, GIF or WebP image.", 400);

@@ -12,6 +12,7 @@ import type { NextRequest } from "next/server";
 import { verifyCsrf } from "@/lib/csrf";
 import { requireAdmin } from "@/lib/auth";
 import { uploadProductImage } from "@/lib/services/uploads";
+import { assertUploadSize } from "@/lib/image";
 import { toSafeError } from "@/lib/errors";
 
 function parseId(value: string | null): number | null {
@@ -37,6 +38,10 @@ export async function POST(request: NextRequest) {
     if (productId === null) {
       return NextResponse.json({ error: "Invalid product id." }, { status: 400 });
     }
+
+    // Reject an oversized upload from its declared size BEFORE buffering the
+    // bytes into memory (the magic-byte check still re-validates after read).
+    assertUploadSize(file.size);
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     const result = await uploadProductImage(productId, bytes);

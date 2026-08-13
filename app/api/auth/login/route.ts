@@ -9,12 +9,19 @@ import type { NextRequest } from "next/server";
 import { authenticateUser } from "@/lib/services/auth";
 import { createSessionCookie } from "@/lib/session";
 import { verifyCsrf } from "@/lib/csrf";
+import { clientIpFrom, loginLimiter, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { toSafeError } from "@/lib/errors";
 
 export async function POST(request: NextRequest) {
   try {
     if (!(await verifyCsrf(request))) {
       return NextResponse.json({ error: "Invalid or missing CSRF token." }, { status: 403 });
+    }
+
+    // Brute-force guard (Phase 10): one attempt budget per client IP per
+    // window, consumed before credentials are checked. See lib/rate-limit.ts.
+    if (!loginLimiter.consume(`login:${clientIpFrom(request)}`)) {
+      return NextResponse.json({ error: RATE_LIMIT_MESSAGE }, { status: 429 });
     }
 
     const body = await request.json().catch(() => null);

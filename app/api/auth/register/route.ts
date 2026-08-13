@@ -8,12 +8,19 @@ import type { NextRequest } from "next/server";
 import { registerUser } from "@/lib/services/auth";
 import { createSessionCookie } from "@/lib/session";
 import { verifyCsrf } from "@/lib/csrf";
+import { clientIpFrom, registerLimiter, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { toSafeError } from "@/lib/errors";
 
 export async function POST(request: NextRequest) {
   try {
     if (!(await verifyCsrf(request))) {
       return NextResponse.json({ error: "Invalid or missing CSRF token." }, { status: 403 });
+    }
+
+    // Account-creation spam guard (Phase 10): one budget per client IP per
+    // window. See lib/rate-limit.ts.
+    if (!registerLimiter.consume(`register:${clientIpFrom(request)}`)) {
+      return NextResponse.json({ error: RATE_LIMIT_MESSAGE }, { status: 429 });
     }
 
     const body = await request.json().catch(() => null);

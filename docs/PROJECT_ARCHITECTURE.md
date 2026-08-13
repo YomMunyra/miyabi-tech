@@ -667,4 +667,43 @@ Phase 9 completeness checklist:
 - [x] Live E2E (38 admin-dashboard checks + 28 checkout regression checks, dev server) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass; E2E users/orders/events/products/uploads cleaned, DB back to 10/20/1
 - [x] Docs updated (§16i, §18i)
 
-**Next phase: Phase 10 — Validation, security, testing, error handling** (full test pass, input/output hardening audit, generic error messages, rate-limit review). Do not begin automatically — start it only when instructed.
+## 16j. Phase 10 verification (all passed)
+
+Phase 10 — "Validation, security, testing, error handling" (hardening). Scoped from the §15 roadmap: input/output hardening audit, generic error messages, rate-limit review.
+
+| Check | Command / method | Result |
+|---|---|---|
+| Lint | `npm run lint` | passed |
+| Typecheck | `npm run typecheck` | passed |
+| Tests | `npm run test` | 211 passed (19 files, incl. 15 new Phase 10 tests: 10 rate-limit, 5 image-upload/asset hardening) |
+| Production build | `npm run build` | passed — 31 routes + proxy, `next.config.ts` (security headers) compiles |
+| DB foundation | `npm run db:check` | categories=10 products=20 users=2 (admins=1), product 1 stock 14 |
+| Live security-header check (prod server, port 3128) | `curl -s -D - http://localhost:3128/` | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, no `X-Powered-By` |
+| Live rate-limit check (prod server, port 3128) | 12× `POST /api/auth/login` (wrong password, real CSRF token + cookie jar) | 10× `401` then 2× `429` — the fixed-window IP budget blocks after 10 attempts |
+
+### 16j.1 Rate limiting as-built
+
+- **`lib/rate-limit.ts`** (new): `FixedWindowLimiter` — an in-process fixed-window counter keyed by client IP; `windowMs` + `max` + injectable `now` (clock) and `store` (default `MapRateLimitStore`), so it is deterministic and directly unit-testable. `clientIpFrom` reads the first `x-forwarded-for` entry, falls back to `x-real-ip`, then a shared `unknown` bucket.
+- **Enforced at** `POST /api/auth/login` (10 attempts / 15 min) and `POST /api/auth/register` (20 attempts / 15 min), counted BEFORE credentials are checked so a bad login costs the same as a good one; a blocked request returns a generic `429` (`RATE_LIMIT_MESSAGE`). CSRF + auth semantics are unchanged.
+- **Documented limitation:** this is an IN-PROCESS limiter — counters live in a plain Map on the running process, reset on restart, and are per-instance. That is the deliberate, documented choice for the current single-process dev/deployment model (docs §17); no Redis or other external store is introduced.
+
+### 16j.2 Input/output hardening as-built
+
+- **Upload size pre-check** (`lib/image.ts` `assertUploadSize` + `app/api/admin/uploads/route.ts`): an oversized upload is rejected from its declared `file.size` BEFORE the bytes are buffered into memory (`arrayBuffer()`), so a huge file cannot force a large buffer. The magic-byte check still re-validates the bytes after read; the size rule + message live in one shared function.
+- **`isPublicAsset` traversal guard** (`lib/image.ts` `isSafePublicAssetUrl`): only plain absolute paths inside `public` are probed — `..` segments, backslashes and non-absolute URLs are rejected before any filesystem call. Valid seed (`/images/...`) and upload (`/uploads/products/<uuid>.<ext>`) paths are unaffected.
+- **Admin 404 handling** (`app/(admin)/admin/orders/[orderNumber]/page.tsx` + new `app/(admin)/error.tsx`): an unknown order reference now renders the standard `notFound()` 404 (matching the customer order page) instead of falling through to the default error page; genuine unexpected errors (e.g. a DB outage) are caught by the new `(admin)/error.tsx` boundary, which mirrors the storefront boundary and offers a retry.
+- **Security headers** (`next.config.ts`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `poweredByHeader: false` (removes `X-Powered-By`). A CSP is deliberately NOT set — Next.js injects inline scripts/styles, so a strict CSP would break the app and a permissive one adds little; this is deferred until the app is verified against one.
+
+## 18j. Phase 10 handoff
+
+Phase 10 completeness checklist:
+
+- [x] Rate limiting: `lib/rate-limit.ts` `FixedWindowLimiter` (in-process fixed window, injectable clock/store, deterministic unit tests), applied to `/api/auth/login` (10/15 min) and `/api/auth/register` (20/15 min) keyed by client IP, generic 429 message, no auth-semantics change, in-process limitation documented
+- [x] Upload hardening: `assertUploadSize` shared rule; route rejects `file.size > MAX_UPLOAD_BYTES` before `arrayBuffer()`
+- [x] Asset path hardening: `isSafePublicAssetUrl` guard on `isPublicAsset` (no `..`/backslash/non-absolute), seed + upload paths preserved
+- [x] Admin error handling: unknown order number → `notFound()`; new `app/(admin)/error.tsx` boundary for genuine errors
+- [x] Production config: security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) + `poweredByHeader: false`; no CSP (documented)
+- [x] Tests: +15 (10 rate-limit, 5 image-upload) — 211 across 19 files; all prior tests untouched and passing
+- [x] Verification: `npm run lint` / `typecheck` / `test` / `db:check` / `build` all pass + live header & 429 checks on a production server
+
+**Next phase: Phase 11 — UI/UX polish** (apply `web-design-guidelines` review to storefront + admin; consistency, responsiveness and accessibility pass). Do not begin automatically — start it only when instructed.

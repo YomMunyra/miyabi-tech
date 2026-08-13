@@ -15,7 +15,10 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, TestDatabase } from "./helpers/test-db";
 import {
+  assertUploadSize,
   detectImageType,
+  isPublicAsset,
+  isSafePublicAssetUrl,
   MAX_UPLOAD_BYTES,
   validateImageUpload,
 } from "@/lib/image";
@@ -91,6 +94,46 @@ describe("detectImageType", () => {
     // RIFF + a different chunk type (e.g. "WAVE").
     const wave = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45]);
     expect(detectImageType(wave)).toBeNull();
+  });
+});
+
+describe("assertUploadSize", () => {
+  it("accepts a file exactly at the size ceiling", () => {
+    expect(() => assertUploadSize(MAX_UPLOAD_BYTES)).not.toThrow();
+  });
+
+  it("rejects a file above the ceiling with a 400 error", () => {
+    try {
+      assertUploadSize(MAX_UPLOAD_BYTES + 1);
+      expect.unreachable("expected assertUploadSize to throw");
+    } catch (error) {
+      expect((error as { statusCode?: number }).statusCode).toBe(400);
+      expect((error as { message?: string }).message).toMatch(/too large/);
+    }
+  });
+});
+
+describe("isSafePublicAssetUrl", () => {
+  it("accepts seed and uploaded asset paths", () => {
+    expect(isSafePublicAssetUrl("/images/products/gpu.jpg")).toBe(true);
+    expect(isSafePublicAssetUrl("/uploads/products/4c6a9c2e-3d1f-4a2b-9c8d-1f2e3d4c5b6a.png")).toBe(true);
+  });
+
+  it("rejects traversal, non-absolute and backslash paths", () => {
+    expect(isSafePublicAssetUrl("/../../etc/passwd")).toBe(false);
+    expect(isSafePublicAssetUrl("/images/../secret.jpg")).toBe(false);
+    expect(isSafePublicAssetUrl("images/gpu.jpg")).toBe(false);
+    expect(isSafePublicAssetUrl("/images/foo\\..\\bar.jpg")).toBe(false);
+    expect(isSafePublicAssetUrl("")).toBe(false);
+  });
+});
+
+describe("isPublicAsset", () => {
+  it("returns false for traversal or malformed urls without touching the disk", () => {
+    expect(isPublicAsset("/../etc/passwd")).toBe(false);
+    expect(isPublicAsset("/images/..%2fsecret")).toBe(false);
+    expect(isPublicAsset("")).toBe(false);
+    expect(isPublicAsset("relative/path.jpg")).toBe(false);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/lib/errors";
 import { allowedTransitions, getAdminOrder } from "@/lib/services/admin-orders";
@@ -26,8 +26,10 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
   try {
     order = await getAdminOrder(orderNumber);
   } catch (error) {
+    // An unknown order reference renders the standard 404 (notFound), like the
+    // customer-facing order page — it is not an unexpected error.
     if (error instanceof NotFoundError) {
-      throw new NotFoundError("Order not found.");
+      notFound();
     }
     throw error;
   }

@@ -41,6 +41,11 @@ export function StoreFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/account/orders" className={item}>
+                Your orders
+              </Link>
+            </li>
+            <li>
               <Link href="/account/login" className={item}>
                 Sign in
               </Link>

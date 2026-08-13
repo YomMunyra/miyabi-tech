@@ -47,6 +47,15 @@ export default async function AccountPage() {
         </p>
       )}
 
+      <div className="mt-6 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          Orders
+        </h2>
+        <Link href="/account/orders" className="mt-2 inline-block text-sm font-medium text-foreground underline">
+          View your order history
+        </Link>
+      </div>
+
       <div className="mt-8">
         <LogoutButton />
       </div>

@@ -54,12 +54,12 @@ export default async function CartPage() {
             </div>
           </dl>
           <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-            <span className="block cursor-not-allowed rounded-md bg-zinc-300 px-6 py-3 text-center text-sm font-semibold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
+            <Link
+              href="/checkout"
+              className="block rounded-md bg-zinc-900 px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            >
               Proceed to checkout
-            </span>
-            <p className="mt-3 text-center text-xs text-zinc-400 dark:text-zinc-500">
-              Checkout arrives in Phase 7.
-            </p>
+            </Link>
           </div>
         </aside>
       </div>

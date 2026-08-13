@@ -2,17 +2,19 @@
 
 University-level full-stack e-commerce project for a gaming / computer-electronics store.
 
-Status: **Phase 5 — Customer storefront complete**. Cart, checkout, orders and admin dashboard are still to come (Phases 6–9).
+Status: **Phase 7 — Checkout & orders complete**. Inventory management, admin dashboard and remaining phases are still to come (Phases 8–9).
 
 ---
 
 ## 1. Current Repository Status
 
-- **Phase 5 complete (as of this update):** customer storefront — home page (hero, "shop by category", new arrivals) replacing the scaffold template; polished storefront shell (sticky header with nav + header search + account/admin links, category browse strip, footer); search UX via header and listing pages; product cards with in/low/out-of-stock badges; empty/loading/error/not-found states (EmptyState, loading.tsx skeletons, error.tsx boundary, store not-found page); responsive layout; stock-status presentation helper with unit tests.
+- **Phase 7 complete:** checkout & orders — customer checkout page with address entry + live order summary, transactional order creation (single Prisma transaction: re-validate products/stock server-side → Order + OrderItem snapshots at DB prices → guarded stock decrement → InventoryEvent audit → address book → clear cart), order confirmation banner, order history + detail pages under `/account/orders`, `POST /api/checkout` + `GET /api/orders(/:orderNumber)` APIs, `/checkout` proxy gating. Money is `Prisma.Decimal` end-to-end; every total is computed server-side from the database.
+- **Phase 6 complete:** cart system — cart service + API (add/update/remove/clear, computed Decimal totals), `/cart` page with quantity stepper, add-to-cart on product detail, header badge, `/cart` proxy gating.
+- **Phase 5 complete:** customer storefront — home page (hero, "shop by category", new arrivals) replacing the scaffold template; polished storefront shell (sticky header with nav + header search + account/admin links, category browse strip, footer); search UX via header and listing pages; product cards with in/low/out-of-stock badges; empty/loading/error/not-found states (EmptyState, loading.tsx skeletons, error.tsx boundary, store not-found page); responsive layout; stock-status presentation helper with unit tests.
 - **Phase 4 complete:** product & category system — catalog services with filters (category, price range, in-stock), search, sort (price asc/desc, newest, name) and pagination; storefront listing, search/filter bar, product detail and category pages; admin CRUD for categories and products (API + UI) gated by `requireAdmin` + CSRF; Zod validation and service-level error mapping; unit + integration tests.
 - **Phase 3 complete:** registration/login/logout with bcryptjs + Zod, signed JWT sessions (`jose` HS256, HttpOnly cookie), `proxy.ts` route gating for `/account` and `/admin`, double-submit-cookie CSRF protection on all `/api` mutations, server-side `requireUser`/`requireAdmin` helpers, functional login/register pages, auth for the seeded admin, and unit/integration tests for the auth primitives.
 - **Phase 2 foundation still in place:** Next.js 16.3.0 scaffold, Prisma 7 + SQLite (libsql), schema/migrations, seed (10 categories, 20 products, 1 admin), Prisma client singleton, error-handling foundation, DB verification script.
-- Git repository initialized; two commits created (Phase 3, Phase 4 work).
+- Git repository initialized; commits created for Phases 3–6 (Phase 7 is not yet committed).
 
 ## 2. Current Technology Stack
 
@@ -290,7 +292,7 @@ Phase order chosen so each phase lands on a working app:
    : home, nav/category browse, product cards, search, pagination, empty/loading/error states, responsive layout.
 6. **Phase 6 — Cart system** *(complete)*
    : cart service + API, add/update/remove, totals, cart UI with quantity controls.
-7. **Phase 7 — Checkout & orders**
+7. **Phase 7 — Checkout & orders** *(complete)*
    : checkout form, address entry/book, transactional order creation, confirmation, order history/detail.
 8. **Phase 8 — Inventory management**
    : admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements.
@@ -425,6 +427,8 @@ Commands run during this phase (all verified on this machine):
 - **Deployment target** unconfirmed (Vercel vs university VM). Architecture is agnostic; migration SQLite→Postgres is a Prisma datasource swap.
 - **First admin account** bootstrap method (seed env) assumed acceptable for a university demo.
 - **Email sending** (order confirmations to real inboxes) assumed out of scope; confirmations are shown in-app and in order history.
+- **Shipping cost & tax:** fixed `SHIPPING_COST = 5.00`, `TAX_RATE = 0` (v1 simplifications; both are single constants in `lib/services/checkout.ts` if a real rule engine is needed later).
+- **Duplicate order submission:** mitigated transactionally — the cart-clear at the end of `createOrder` makes a second submit of the same cart fail with 400 (no duplicate order). The checkout button itself does not have a disabled-while-pending guard; the transaction is the real protection.
 - Assumes the eventual group works in the same language/dialect as this repo (English code/docs).
 
 ## 18. Recommended Next Phase (Phase 3 handoff)
@@ -495,7 +499,7 @@ Phase 4 completeness checklist:
 - [x] Live E2E (32 checks) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass
 - [x] Docs updated (§16d, §18d)
 
-**Next phase: Phase 6 — Cart system** (cart service + API, add/update/remove, totals, cart UI with quantity controls). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 8 — Inventory management.** Do not begin automatically — start it only when instructed.
 
 ## 18e. Phase 5 handoff
 
@@ -517,7 +521,7 @@ Phase 5 completeness checklist:
 - [x] Phase 1–4 functionality re-verified (auth gating, CSRF, admin CRUD, listing/filter/detail)
 - [x] Docs updated (§16e, §18e)
 
-**Next phase: Phase 7 — Checkout & orders.** Do not begin automatically — start it only when instructed.
+**Next phase: Phase 8 — Inventory management** (admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements). Do not begin automatically — start it only when instructed.
 
 ## 18f. Phase 6 handoff
 
@@ -536,4 +540,39 @@ Phase 6 completeness checklist:
 - [x] `npm run lint`/`typecheck`/`test`/`build` (19 routes incl. `/cart` + 2 cart API routes)/`db:check` all pass
 - [x] Docs updated (§16f, §18f)
 
-**Next phase: Phase 6 — Cart system** (cart service + API, add/update/remove, totals, cart UI with quantity controls). Do not begin automatically — start it only when instructed.
+**Next phase: Phase 8 — Inventory management** (admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements). Do not begin automatically — start it only when instructed.
+
+## 16g. Phase 7 verification (all passed)
+
+| Check | Command / method | Result |
+|---|---|---|
+| Lint | `npm run lint` | passed |
+| Typecheck | `npm run typecheck` | passed |
+| Tests | `npm run test` | 134 passed (13 files, incl. 19 checkout-service integration tests) |
+| Production build | `npm run build` | 25 routes incl. `/checkout`, `/account/orders`, `/account/orders/[orderNumber]`, `POST /api/checkout`, `GET /api/orders`, `GET /api/orders/[orderNumber]` |
+| DB foundation | `npm run db:check` | categories=10 products=20 users=1 (admin) |
+| Live E2E (dev server, port 3127, curl + cookie jars) | 28 checks | all passed: register; unauthenticated checkout → 401; signed-out `/checkout` → 307 to login; empty cart → 400; add 2 units; forged money/user fields → 400; invalid address → 400; checkout 201; order number `MT-YYYYMMDD-######`; status PENDING; subtotal/shipping/total server-computed Decimals (2 × 1999.99 + 5.00 = 4004.98); item snapshot; cart cleared; stock decremented; history/detail APIs + pages; confirmation banner; user B cannot read A's order (API 404 + page 404, no data leak); insufficient stock → 409 with full rollback (no order, no inventory event, no address, cart intact) |
+
+### 16g.1 Checkout & order service as-built
+
+- `createOrder(db, { userId, items, address })` runs a single `prisma.$transaction`: re-reads each product fresh, verifies active + `stock >= qty` (guarded decrement via `updateMany({ where: { id, stock: { gte: qty } } })` → count 0 ⇒ 409), writes Order + OrderItem snapshots (name/unitPrice at DB prices), writes an `InventoryEvent` (delta `-qty`, reason `order <orderNumber>`), saves the address book row, clears the cart — any failure rolls back everything.
+- The transaction is **idempotent by construction** against double-submits: the empty-cart delete at the end makes a second submit (same cart) fail with 400 instead of creating a duplicate order. `orderNumber` uses a `@@unique` constraint with `MT-YYYYMMDD-######` (sequence per day), giving a DB-level guarantee against duplicates.
+- Money is `Prisma.Decimal` everywhere; totals are computed server-side from the database price at checkout time — the client never sends price/quantity totals (Zod `.strict()` rejects forged `total`, `price`, `items`, `userId`, `role` fields). Shipping is a fixed `SHIPPING_COST = 5.00`; `TAX_RATE = 0` (assumption).
+- Reads are per-user: `getUserOrder`/`listUserOrders` scope to `userId` from session, so another user's order number yields `null` → API/page 404 (order numbers are effectively unguessable and foreign orders look like they don't exist).
+- UI: `/checkout` (address + live server-computed summary, posts with CSRF token, redirects to the new order with `?confirmed=1`), `/account/orders` (history with `StatusBadge`), `/account/orders/[orderNumber]` (detail + confirmation banner, `generateMetadata`). `/checkout` and `/account/orders/*` are gated in `proxy.ts`.
+
+## 18g. Phase 7 handoff
+
+Phase 7 completeness checklist:
+
+- [x] Checkout validation (`lib/validation/order.ts`, Zod `.strict()`): address fields required + bounded, optional lines preprocessed, quantity `1..99`, forged `total`/`price`/`items`/`userId`/`role` rejected outright
+- [x] Checkout service (`lib/services/checkout.ts`): transactional `createOrder` (single `$transaction`: fresh re-read, guarded stock decrement, Order + OrderItem snapshots at DB prices, `InventoryEvent` audit, address book, cart clear), `SHIPPING_COST = 5.00`/`TAX_RATE = 0`, `listUserOrders`/`getUserOrder`/`requireUserOrder`, `MT-YYYYMMDD-######` order numbers (unique per day)
+- [x] APIs: `POST /api/checkout` (201, CSRF + `requireUser`), `GET /api/orders`, `GET /api/orders/[orderNumber]` — user id from session, reads scoped per user, foreign/nonexistent → 404, empty cart → 400, insufficient stock → 409 with full rollback
+- [x] Checkout page (`app/(store)/checkout/`): address form + server-computed order summary + itemized cart, CSRF-token POST, confirmation redirect
+- [x] Order confirmation + history + detail (`app/(store)/account/orders/`): confirmed banner, `StatusBadge`, per-user history/detail with 404 for foreign orders
+- [x] `proxy.ts` gates `/checkout/:path*` (signed-in, `?next=` redirect); cart "Proceed to checkout" link + footer/account "Your orders" links wired up
+- [x] Tests: checkout service integration on temp SQLite (19 tests) — happy path snapshots/totals/event/address/cart-clear/stock, empty cart 400, insufficient-stock 409, multi-line partial-stock rollback, inactive product rollback, forged payload 400, current-price re-read, duplicate-submit prevention, orderNumber uniqueness, per-user read isolation
+- [x] Live E2E (28 checks, dev server) + `npm run lint`/`typecheck`/`test`/`build`/`db:check` all pass; E2E users/orders cleaned from the dev DB afterwards
+- [x] Docs updated (§16g, §18g)
+
+**Next phase: Phase 8 — Inventory management** (admin stock adjustments, `InventoryEvent` audit, low-stock indicator, stock guard improvements). Do not begin automatically — start it only when instructed.

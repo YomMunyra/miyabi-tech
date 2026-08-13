@@ -2,7 +2,7 @@
 
 University-level full-stack e-commerce project for a gaming / computer-electronics store.
 
-Status: **Phase 9 — Admin dashboard complete**. Validation/security/testing audit, UI/UX polish and final deployment prep are still to come (Phases 10–12).
+Status: **All 12 phases complete** — including the Phase 10 validation/security/testing audit, Phase 11 UI/UX polish, and the Phase 12 final audit & deployment preparation (see §16j, §16k, §16l and §18j–§18l).
 
 ---
 
@@ -707,3 +707,80 @@ Phase 10 completeness checklist:
 - [x] Verification: `npm run lint` / `typecheck` / `test` / `db:check` / `build` all pass + live header & 429 checks on a production server
 
 **Next phase: Phase 11 — UI/UX polish** (apply `web-design-guidelines` review to storefront + admin; consistency, responsiveness and accessibility pass). Do not begin automatically — start it only when instructed.
+
+## 16k. Phase 11 verification (all passed)
+
+Phase 11 — "UI/UX polish". Scoped from the §15 roadmap: apply the `web-design-guidelines` review to the storefront + admin; consistency, responsiveness and accessibility pass. Implemented as four audited item groups (font + focus visibility, skip link + async announcements, admin nav responsiveness, reduced motion + placeholder polish) with no behavior, schema, dependency, or security changes.
+
+| Check | Command / method | Result |
+|---|---|---|
+| Lint | `npm run lint` | passed |
+| Typecheck | `npm run typecheck` | passed |
+| Tests | `npm run test` | 211 passed (19 files) — no tests modified |
+| Production build | `npm run build` | passed — 31 routes + proxy |
+| DB foundation | `npm run db:check` | categories=10 products=20 users=2 (admins=1), product 1 stock 14 |
+| Live checks (prod server, port 3128) | homepage + login/register/products + authenticated `/admin` HTML; compiled CSS + JS bundles | skip link → `#main-content` target on storefront and admin layouts; `focus-visible:` outline classes on all interactive controls (all 12 `focus:outline-none` usages removed); admin nav `overflow-x-auto` + `whitespace-nowrap` + `aria-label="Admin navigation"`; compiled CSS contains `@font-face` Geist + `--font-geist-sans` mapping + `@media (prefers-reduced-motion: reduce)` block; `role="status"` (2×) and `role="alert"` (11×) present in client JS bundles (rendered only on client-side states) |
+
+### 16k.1 Phase 11 as-built
+
+- **Font fix:** `app/globals.css` `body` now uses `var(--font-geist-sans), Arial, ...` so the Geist font variables defined in `app/layout.tsx` actually load (previously hardcoded `Arial` overrode them).
+- **Focus visibility:** `focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500` (+ dark variant) added to every interactive control (admin manager constants, store inputs/buttons/links, auth + checkout + products forms). `focus:border-zinc-500` retained as the pointer indicator; no control redesign.
+- **Skip link:** `<a href="#main-content">Skip to content</a>` in `app/layout.tsx` (`sr-only` → visible on focus); `#main-content` added as `<div>` in `app/(store)/layout.tsx` and as `<main id="main-content">` in `app/(admin)/admin/layout.tsx` (no nested/duplicate `<main>` ids).
+- **Async announcements:** `role="status"` on AddToCartButton added/sign-in prompts; `role="alert"` on all form and admin error regions. Phase 10 generic error messages unchanged (no per-field leaks, no enumeration).
+- **Admin nav responsiveness:** `overflow-x-auto` + `gap-6` + `whitespace-nowrap` links with `aria-label="Admin navigation"`, mirroring the storefront category-strip pattern.
+- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` rule (conservative: near-zero animation/transition durations, auto scroll-behavior) in `globals.css`.
+- **Placeholder polish:** ellipsis added to category/inventory example placeholders.
+
+## 18k. Phase 11 handoff
+
+Phase 11 completeness checklist:
+
+- [x] Font fix: Geist variable font actually applied on `body` (verified in compiled CSS)
+- [x] Focus visibility: `focus-visible:` outlines on all interactive controls; zero `focus:outline-none` usages remain
+- [x] Skip link: "Skip to content" → `#main-content` on storefront and admin layouts
+- [x] Async regions: `role="status"` / `role="alert"` on dynamic status + error messages (Phase 10 generic-error semantics preserved)
+- [x] Admin nav: horizontal overflow + `whitespace-nowrap` + `aria-label` (responsive, matches storefront pattern)
+- [x] Reduced motion: `prefers-reduced-motion` rule added
+- [x] Placeholder polish: example placeholders end with ellipsis
+- [x] Verification: `npm run lint` / `typecheck` / `test` (211) / `db:check` / `build` all pass + live production HTML/CSS/bundle checks (skip link, `#main-content`, focus-visible classes, admin nav, async roles)
+- [x] 21 files changed (+92/−50), committed as `4358122`; no schema/dependency/security/behavior changes
+- [x] Docs updated (§16k, §18k)
+
+**Next phase: Phase 12 — Final audit & deployment preparation** (dependency audit, secret/env audit, seed reset, README with run instructions, deployment notes, final architecture-vs-implementation check). Do not begin automatically — start it only when instructed.
+
+## 16l. Phase 12 verification (all passed)
+
+Phase 12 — "Final audit & deployment preparation". Scoped from the §15 roadmap: dependency audit, secret/env audit, seed reset, README with run instructions, deployment notes (Vercel/SQLite-to-Postgres swap guidance), final architecture-vs-implementation check. Documentation + verification only — no feature, schema, or security changes; the project remains on SQLite.
+
+| Check | Command / method | Result |
+|---|---|---|
+| Lint | `npm run lint` | passed |
+| Typecheck | `npm run typecheck` | passed |
+| Tests | `npm run test` | 211 passed (19 files) |
+| Production build | `npm run build` | passed — 31 routes + proxy |
+| DB foundation | `npm run db:check` | categories=10 products=20 users=2 (admins=1), product 1 stock 14 |
+| Dependency audit | `npm audit` (prod + full) | 0 vulnerabilities; `npm outdated` — only dev-tool majors behind (typescript/eslint/@types/node), all on `Wanted`, none security-relevant |
+| Secret/env audit | tracked-files + env-key scan | `.env*` ignored (`.env.example` committed only); every env key used in code is documented in `.env.example`; no secrets in tracked files or commit history |
+| Seed reset drill | delete `dev.db` → `npm run db:setup` → `npm run db:check` | migrations applied, seed re-ran, DB restored to categories=10 products=20 users=1 (admin) |
+| Production smoke test (prod server, port 3128) | live `next start` | key public routes 200; signed-out `/account`/`/admin` redirect to login; admin login → `/admin` 200; security headers present (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, no `X-Powered-By`) |
+
+### 16l.1 Phase 12 as-built (deliverables)
+
+- **`README.md`** updated: real current status (all 12 phases), accurate setup/run instructions, seed + reset procedure, full command table, pointer to `docs/DEPLOYMENT.md`. Existing useful docs (stack, prerequisites, env table) preserved.
+- **`docs/DEPLOYMENT.md`** (new): production requirements, environment-variable mapping, Vercel considerations, SQLite serverless limitations, SQLite→PostgreSQL migration guidance (provider/datasource + driver adapter + migration steps, guidance only — no migration performed), production build/start expectations, production secrets guidance.
+- **`docs/PROJECT_ARCHITECTURE.md`** updated: status header now reflects all 12 phases complete; Phase 11 verification/handoff sections added (§16k, §18k); this Phase 12 record added; all earlier phase history preserved.
+- **Final architecture-vs-implementation check:** app structure (§6.1), schema (§7), security design (§9/§13), and roadmap phases all match the implementation; no gaps found.
+
+## 18l. Phase 12 handoff
+
+Phase 12 completeness checklist:
+
+- [x] Dependency audit: `npm audit` → 0 vulnerabilities; outdated dev-tool majors documented, none blocking
+- [x] Secret/env audit: `.env` ignored + `.env.example` committed; all runtime env keys documented; no secrets in history
+- [x] Seed reset: documented procedure exercised successfully (delete `dev.db` → `db:setup` → `db:check`)
+- [x] README: current status, accurate setup/run instructions, seed/reset procedure, commands, deployment pointer
+- [x] Deployment notes: `docs/DEPLOYMENT.md` (Vercel, SQLite limitations, SQLite→Postgres guidance, secrets)
+- [x] Final architecture-vs-implementation check: docs match implementation
+- [x] Verification: `npm run lint` / `typecheck` / `test` (211) / `db:check` / `build` / `npm audit` all pass + live production smoke test (routes, auth/admin routing, security headers)
+- [x] No feature, schema, or security changes; project remains on SQLite with no new dependencies
+- [x] Docs updated (§16l, §18l)

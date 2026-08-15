@@ -104,7 +104,7 @@ export default async function ProductsPage({
           </select>
         </label>
 
-        <label className="flex h-10 items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 border-y border-transparent py-2 text-sm">
           <input type="checkbox" name="inStock" value="true" defaultChecked={params.inStock} className="h-4 w-4 rounded border-zinc-300 accent-steel-700 dark:border-zinc-700 dark:accent-steel-400" />
           In stock only
         </label>

@@ -10,6 +10,7 @@ import type { PublicUser } from "@/lib/auth";
 import type { CategorySummary } from "@/lib/services/categories";
 import { SearchBar } from "./SearchBar";
 import { ThemeToggle } from "./ThemeToggle";
+import { ActiveStoreLink } from "./ActiveStoreLink";
 
 const link =
   "text-sm text-zinc-600 transition-colors hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:text-zinc-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
@@ -32,12 +33,12 @@ export function StoreHeader({
           </Link>
 
           <nav className="flex items-center gap-5" aria-label="Main navigation">
-            <Link href="/products" className={link}>
+            <ActiveStoreLink href="/products" className={link}>
               Products
-            </Link>
-            <Link href="/categories" className={link}>
+            </ActiveStoreLink>
+            <ActiveStoreLink href="/categories" className={link}>
               Categories
-            </Link>
+            </ActiveStoreLink>
           </nav>
 
           <div className="ml-auto flex items-center gap-4">
@@ -76,20 +77,20 @@ export function StoreHeader({
           className="-mx-4 flex items-center gap-5 overflow-x-auto border-t border-zinc-200 px-4 py-2 dark:border-zinc-800"
           aria-label="Categories"
         >
-          <Link
+          <ActiveStoreLink
             href="/products"
             className="whitespace-nowrap font-mono text-xs font-medium uppercase tracking-wide text-steel-700 dark:text-steel-400"
           >
             All
-          </Link>
+          </ActiveStoreLink>
           {categories.map((category) => (
-            <Link
+            <ActiveStoreLink
               key={category.id}
               href={`/categories/${category.slug}`}
               className="whitespace-nowrap text-sm text-zinc-600 transition-colors hover:text-steel-700 dark:text-zinc-400 dark:hover:text-steel-400"
             >
               {category.name}
-            </Link>
+            </ActiveStoreLink>
           ))}
         </nav>
       </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { stockStatus } from "@/lib/storefront";
+import { buttonPrimary, input, label } from "@/components/admin/styles";
 import { EmptyState } from "@/components/store/EmptyState";
 
 // Client-side inventory manager for the admin area (Phase 8).
@@ -25,12 +26,6 @@ export type InventoryRow = {
   isActive: boolean;
   categoryName: string;
 };
-
-const input =
-  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400";
-const buttonPrimary =
-  "rounded-md bg-steel-700 px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400";
-const label = "font-mono text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 function stockBadge(stock: number) {
   const status = stockStatus(stock);

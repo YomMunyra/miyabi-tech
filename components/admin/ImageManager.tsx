@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { buttonGhostCompact } from "@/components/admin/styles";
 
 // Client-side product image manager for the admin product rows.
 //
@@ -18,9 +19,6 @@ export type ImageRow = {
   sortOrder: number;
   isPrimary: boolean;
 };
-
-const buttonGhost =
-  "rounded-md border border-zinc-300 px-3 py-1.5 font-mono text-xs font-medium text-zinc-700 transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
 
 export function ImageManager({ productId, images }: { productId: number; images: ImageRow[] }) {
   const router = useRouter();
@@ -134,11 +132,11 @@ export function ImageManager({ productId, images }: { productId: number; images:
                 {image.isPrimary ? (
                   <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">Primary</span>
                 ) : (
-                  <button type="button" onClick={() => handleSetPrimary(image.id)} disabled={pending} className={buttonGhost}>
+                  <button type="button" onClick={() => handleSetPrimary(image.id)} disabled={pending} className={buttonGhostCompact}>
                     Make primary
                   </button>
                 )}
-                <button type="button" onClick={() => handleRemove(image.id)} disabled={pending} className={buttonGhost}>
+                <button type="button" onClick={() => handleRemove(image.id)} disabled={pending} className={buttonGhostCompact}>
                   Remove
                 </button>
               </div>
@@ -154,7 +152,7 @@ export function ImageManager({ productId, images }: { productId: number; images:
           disabled={pending}
           className="font-mono text-sm text-zinc-600 file:mr-2 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200 dark:text-zinc-400 dark:file:bg-zinc-800 dark:file:text-zinc-300"
         />
-        <button type="submit" disabled={pending || !csrfToken} className={buttonGhost}>
+        <button type="submit" disabled={pending || !csrfToken} className={buttonGhostCompact}>
           {pending ? "Uploading…" : "Upload"}
         </button>
       </form>

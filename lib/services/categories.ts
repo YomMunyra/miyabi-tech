@@ -47,6 +47,45 @@ export async function listCategories(db: PrismaClient = prisma): Promise<Categor
   return rows.map(toCategorySummary);
 }
 
+// Categories with a representative (preview) product image for merchandising
+// surfaces (the home page's image-backed category cards). The preview is the
+// primary image of the category's first active product, or null when the
+// category has no active product / no image — the caller renders a styled
+// monogram fallback. Product counts use the same semantics as listCategories.
+export type CategoryPreview = CategorySummary & {
+  previewImageUrl: string | null;
+  previewImageAlt: string | null;
+};
+
+export async function listCategoryPreviews(db: PrismaClient = prisma): Promise<CategoryPreview[]> {
+  const rows = await db.category.findMany({
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      description: true,
+      _count: { select: { products: true } },
+      products: {
+        where: { isActive: true },
+        orderBy: { id: "asc" },
+        take: 1,
+        select: { images: { where: { isPrimary: true }, take: 1, select: { url: true, alt: true } } },
+      },
+    },
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    description: row.description,
+    productCount: row._count.products,
+    previewImageUrl: row.products[0]?.images[0]?.url ?? null,
+    previewImageAlt: row.products[0]?.images[0]?.alt ?? null,
+  }));
+}
+
 export async function getCategoryBySlug(slug: string, db: PrismaClient = prisma) {
   return db.category.findUnique({ where: { slug } });
 }

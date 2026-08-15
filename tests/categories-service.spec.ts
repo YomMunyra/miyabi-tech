@@ -8,6 +8,7 @@ import {
   deleteCategory,
   getCategoryBySlug,
   listCategories,
+  listCategoryPreviews,
   updateCategory,
 } from "@/lib/services/categories";
 
@@ -85,5 +86,39 @@ describe("category service", () => {
 
     await expect(deleteCategory(category.id, testDb.client)).rejects.toMatchObject({ statusCode: 409 });
     await expect(getCategoryBySlug("busy-category", testDb.client)).resolves.not.toBeNull();
+  });
+});
+
+describe("listCategoryPreviews", () => {
+  it("exposes the primary image of the category's first active product", async () => {
+    const category = await createCategory({ name: "Preview Cats", description: null }, testDb.client);
+    await testDb.client.product.create({
+      data: {
+        name: "Preview GPU",
+        slug: "preview-gpu",
+        sku: "SKU-PREVIEW-1",
+        price: 10,
+        stock: 5,
+        isActive: true,
+        categoryId: category.id,
+        images: {
+          create: { url: "/images/products/preview-gpu.jpg", alt: "Preview GPU", sortOrder: 0, isPrimary: true },
+        },
+      },
+    });
+
+    const previews = await listCategoryPreviews(testDb.client);
+    const row = previews.find((c) => c.id === category.id);
+    expect(row?.previewImageUrl).toBe("/images/products/preview-gpu.jpg");
+    expect(row?.previewImageAlt).toBe("Preview GPU");
+    expect(row?.productCount).toBe(1);
+  });
+
+  it("has a null preview image for a category with no active products", async () => {
+    const category = await createCategory({ name: "Empty Preview Cats", description: null }, testDb.client);
+    const previews = await listCategoryPreviews(testDb.client);
+    const row = previews.find((c) => c.id === category.id);
+    expect(row?.previewImageUrl).toBeNull();
+    expect(row?.previewImageAlt).toBeNull();
   });
 });

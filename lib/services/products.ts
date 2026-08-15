@@ -101,6 +101,22 @@ export async function getProductById(id: number, db: PrismaClient = prisma) {
   return db.product.findUnique({ where: { id } });
 }
 
+// Curated/featured lookups for merchandising surfaces: returns the ACTIVE
+// products matching `slugs` in the requested order. Missing or inactive slugs
+// are skipped, so a product deleted from the catalog can never break a
+// storefront section. Returns the same ProductSummary shape as listProducts.
+export async function listProductsBySlugs(slugs: string[], db: PrismaClient = prisma) {
+  if (slugs.length === 0) return [];
+  const rows = await db.product.findMany({
+    where: { slug: { in: slugs }, isActive: true },
+    select: summarySelect,
+  });
+  const bySlug = new Map(rows.map((row) => [row.slug, row]));
+  return slugs
+    .map((slug) => bySlug.get(slug))
+    .filter((row): row is (typeof rows)[number] => row !== undefined);
+}
+
 // Admin listing — includes inactive products (the storefront list does not).
 // Returns the full image list (Phase 9) so the admin row can manage uploads.
 export async function listAdminProducts(db: PrismaClient = prisma) {

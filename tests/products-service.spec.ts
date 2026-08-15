@@ -8,6 +8,7 @@ import {
   deleteProduct,
   getProductBySlug,
   listProducts,
+  listProductsBySlugs,
   updateProduct,
 } from "@/lib/services/products";
 import { Prisma } from "@/app/generated/prisma/client";
@@ -183,5 +184,28 @@ describe("getProductBySlug / updateProduct / deleteProduct", () => {
     });
 
     await expect(deleteProduct(product.id, testDb.client)).rejects.toMatchObject({ statusCode: 409 });
+  });
+});
+
+describe("listProductsBySlugs", () => {
+  it("returns only active products, in the requested order", async () => {
+    await testDb.client.product.createMany({
+      data: [
+        { name: "Featured A", slug: "feat-a", sku: "FEAT-A-1", price: 10, stock: 5, isActive: true, categoryId: 1 },
+        { name: "Hidden B", slug: "feat-b", sku: "FEAT-B-1", price: 20, stock: 5, isActive: false, categoryId: 1 },
+        { name: "Featured C", slug: "feat-c", sku: "FEAT-C-1", price: 30, stock: 5, isActive: true, categoryId: 1 },
+      ],
+    });
+    const result = await listProductsBySlugs(["feat-c", "feat-b", "missing-slug", "feat-a"], testDb.client);
+    expect(result.map((p) => p.slug)).toEqual(["feat-c", "feat-a"]);
+  });
+
+  it("returns an empty list when no slugs match", async () => {
+    const result = await listProductsBySlugs(["nope", "also-nope"], testDb.client);
+    expect(result).toEqual([]);
+  });
+
+  it("returns an empty list for an empty slug array", async () => {
+    await expect(listProductsBySlugs([], testDb.client)).resolves.toEqual([]);
   });
 });

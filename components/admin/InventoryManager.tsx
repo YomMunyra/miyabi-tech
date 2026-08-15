@@ -26,10 +26,10 @@ export type InventoryRow = {
 };
 
 const input =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300";
+  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400";
 const buttonPrimary =
-  "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-300";
-const label = "text-xs font-medium uppercase tracking-wide text-zinc-500";
+  "rounded-md bg-steel-700 px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400";
+const label = "font-mono text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 function stockBadge(stock: number) {
   const status = stockStatus(stock);
@@ -112,21 +112,21 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
       {rows.length === 0 && <p className="text-sm text-zinc-500 dark:text-zinc-400">No products yet.</p>}
 
       {rows.map((row) => (
-        <div key={row.id} className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <div key={row.id} className="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-medium text-foreground">{row.name}</h3>
             <span
-              className={`rounded-full px-2 py-0.5 text-xs ${
+              className={`rounded-full px-2 py-0.5 font-mono text-xs ${
                 row.isActive
                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                   : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
               }`}
             >
-              {row.isActive ? "Active" : "Hidden"}
+              {row.isActive ? "ACTIVE" : "HIDDEN"}
             </span>
             {stockBadge(row.stock)}
           </div>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
             {row.categoryName} · SKU {row.sku} · Current stock {row.stock}
           </p>
 
@@ -148,7 +148,7 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
               </button>
               <Link
                 href={`/admin/inventory/${row.id}`}
-                className="text-sm font-medium text-foreground underline"
+                className="font-mono text-sm font-medium text-foreground underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400"
               >
                 History
               </Link>

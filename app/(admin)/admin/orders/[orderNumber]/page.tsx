@@ -36,14 +36,14 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-      <Link href="/admin/orders" className="text-sm text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400">
+      <Link href="/admin/orders" className="font-mono text-sm text-zinc-600 underline-offset-2 hover:text-steel-700 hover:underline dark:text-zinc-400 dark:hover:text-steel-400">
         ← Back to orders
       </Link>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">{order.orderNumber}</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <h1 className="font-mono text-2xl font-semibold tracking-tight text-foreground">{order.orderNumber}</h1>
+          <p className="mt-1 font-mono text-sm text-zinc-600 dark:text-zinc-400">
             Placed {new Date(order.createdAt).toLocaleString()}
           </p>
         </div>
@@ -55,13 +55,13 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <section className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Customer</h2>
+        <section className="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Customer</h2>
           <p className="mt-2 font-medium text-foreground">{order.customer.name}</p>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{order.customer.email}</p>
+          <p className="font-mono text-sm text-zinc-600 dark:text-zinc-400">{order.customer.email}</p>
         </section>
-        <section className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Shipping</h2>
+        <section className="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Shipping</h2>
           <p className="mt-2 text-sm text-foreground">{order.shipRecipient}</p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {order.shipLine1}
@@ -70,16 +70,16 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {order.shipCity}, {order.shipPostalCode}
           </p>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="font-mono text-sm text-zinc-600 dark:text-zinc-400">
             {order.shipCountry}
             {order.shipPhone ? ` · ${order.shipPhone}` : ""}
           </p>
         </section>
       </div>
 
-      <section className="mt-4 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <section className="mt-4 overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          <thead className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
             <tr>
               <th className="px-4 py-3">Item</th>
               <th className="px-4 py-3 text-right">Unit price</th>
@@ -91,16 +91,16 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             {order.items.map((item, index) => (
               <tr key={`${item.productId}-${index}`}>
                 <td className="px-4 py-3 font-medium text-foreground">{item.productName}</td>
-                <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400">${item.unitPrice}</td>
-                <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400">{item.quantity}</td>
-                <td className="px-4 py-3 text-right font-medium text-foreground">${item.lineTotal}</td>
+                <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">${item.unitPrice}</td>
+                <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">{item.quantity}</td>
+                <td className="px-4 py-3 text-right font-mono font-medium text-foreground">${item.lineTotal}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </section>
 
-      <div className="mt-4 flex flex-col items-end gap-1 text-sm">
+      <div className="mt-4 flex flex-col items-end gap-1 font-mono text-sm">
         <p className="text-zinc-600 dark:text-zinc-400">
           Subtotal <span className="font-medium text-foreground">${order.subtotal}</span>
         </p>

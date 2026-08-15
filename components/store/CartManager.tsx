@@ -14,6 +14,31 @@ import { formatPrice } from "@/lib/format";
 import type { CartLine } from "@/lib/services/cart";
 import { QuantityStepper } from "./QuantityStepper";
 
+// Client-safe thumbnail: renders the product photo when a URL is known, and
+// falls back to a monogram on load error (the file can be removed server-side,
+// and node:fs must never reach this client bundle).
+function LineThumb({ name, imageUrl }: { name: string; imageUrl: string | null }) {
+  const [failed, setFailed] = useState(false);
+  const show = imageUrl !== null && !failed;
+  return (
+    <div className="relative h-16 w-[86px] shrink-0 overflow-hidden rounded-md border border-zinc-200 bg-steel-50 dark:border-zinc-800 dark:bg-zinc-900">
+      {show ? (
+        // eslint-disable-next-line @next/next/no-img-element -- dynamic product image files
+        <img
+          src={imageUrl}
+          alt={name}
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center font-mono text-xl font-bold text-steel-200 dark:text-zinc-700">
+          {name.charAt(0).toUpperCase()}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function CartManager({ lines }: { lines: CartLine[] }) {
   const router = useRouter();
   const [csrfToken, setCsrfToken] = useState("");
@@ -87,18 +112,16 @@ export function CartManager({ lines }: { lines: CartLine[] }) {
           return (
             <li key={line.productId} className={itemClasses}>
               <div className="flex flex-1 items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 text-2xl font-semibold text-zinc-300 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-600">
-                  {line.product.name.charAt(0).toUpperCase()}
-                </div>
+                <LineThumb name={line.product.name} imageUrl={line.product.imageUrl} />
                 <div className="min-w-0">
-                  <Link href={`/products/${line.product.slug}`} className="font-medium text-foreground hover:underline">
+                  <Link href={`/products/${line.product.slug}`} className="font-medium text-foreground hover:text-steel-700 hover:underline hover:underline-offset-4 dark:hover:text-steel-400">
                     {line.product.name}
                   </Link>
-                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
                     {formatPrice(line.unitPrice)} each
                   </p>
                   {!line.product.isActive && (
-                    <p className="mt-0.5 text-xs text-red-600 dark:text-red-400">
+                    <p className="mt-0.5 font-mono text-xs text-red-600 dark:text-red-400">
                       No longer available — remove it to continue.
                     </p>
                   )}
@@ -112,7 +135,7 @@ export function CartManager({ lines }: { lines: CartLine[] }) {
                   disabled={disabled || !line.product.isActive}
                   onChange={(quantity) => handleQuantityChange(line.productId, quantity)}
                 />
-                <span className="w-24 text-right font-semibold text-foreground">
+                <span className="w-24 text-right font-mono font-semibold text-foreground">
                   {formatPrice(line.lineTotal)}
                 </span>
                 <button

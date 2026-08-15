@@ -15,7 +15,8 @@ export default async function LoginPage({
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
-      <h1 className="text-2xl font-semibold text-foreground">Sign in</h1>
+      <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">Account</p>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Sign in</h1>
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         Sign in to manage your account and orders.
       </p>
@@ -24,7 +25,7 @@ export default async function LoginPage({
 
       <p className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
         No account yet?{" "}
-        <Link href="/account/register" className="font-medium text-foreground underline">
+        <Link href="/account/register" className="font-medium text-steel-700 underline underline-offset-4 dark:text-steel-400">
           Create one
         </Link>
       </p>

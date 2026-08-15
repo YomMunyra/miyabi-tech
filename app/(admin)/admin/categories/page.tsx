@@ -24,7 +24,10 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold text-foreground">Categories</h1>
+      <div className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
+        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">Catalog</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Categories</h1>
+      </div>
       <CategoryManager categories={categories} />
     </div>
   );

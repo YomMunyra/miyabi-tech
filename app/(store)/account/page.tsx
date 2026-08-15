@@ -22,36 +22,36 @@ export default async function AccountPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
-      <h1 className="text-2xl font-semibold text-foreground">Your account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Your account</h1>
 
-      <dl className="mt-8 grid grid-cols-1 gap-4 rounded-lg border border-zinc-200 p-6 sm:grid-cols-2 dark:border-zinc-800">
+      <dl className="mt-8 grid grid-cols-1 gap-4 rounded-md border border-zinc-200 p-6 sm:grid-cols-2 dark:border-zinc-800">
         <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">Name</dt>
+          <dt className="font-mono text-xs font-medium uppercase tracking-wide text-steel-700 dark:text-steel-400">Name</dt>
           <dd className="mt-1 text-sm">{user.name}</dd>
         </div>
         <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">Email</dt>
+          <dt className="font-mono text-xs font-medium uppercase tracking-wide text-steel-700 dark:text-steel-400">Email</dt>
           <dd className="mt-1 text-sm">{user.email}</dd>
         </div>
         <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">Role</dt>
-          <dd className="mt-1 text-sm">{user.role}</dd>
+          <dt className="font-mono text-xs font-medium uppercase tracking-wide text-steel-700 dark:text-steel-400">Role</dt>
+          <dd className="mt-1 font-mono text-sm">{user.role}</dd>
         </div>
       </dl>
 
       {user.role === "ADMIN" && (
         <p className="mt-6 text-sm">
-          <Link href="/admin" className="font-medium text-foreground underline">
+          <Link href="/admin" className="font-medium text-foreground underline underline-offset-4">
             Go to the admin area
           </Link>
         </p>
       )}
 
-      <div className="mt-6 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <div className="mt-6 rounded-md border border-zinc-200 p-5 dark:border-zinc-800">
+        <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">
           Orders
         </h2>
-        <Link href="/account/orders" className="mt-2 inline-block text-sm font-medium text-foreground underline">
+        <Link href="/account/orders" className="mt-2 inline-block text-sm font-medium text-foreground underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
           View your order history
         </Link>
       </div>

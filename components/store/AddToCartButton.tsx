@@ -74,7 +74,7 @@ export function AddToCartButton({
   }
 
   const base =
-    "rounded-md px-6 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:outline-zinc-300";
+    "rounded-md px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:outline-steel-400";
 
   return (
     <div className="mt-6">
@@ -85,7 +85,7 @@ export function AddToCartButton({
         className={`${base} ${
           outOfStock
             ? "bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-500"
-            : "bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            : "bg-steel-700 text-white hover:bg-steel-800 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300"
         }`}
       >
         {outOfStock
@@ -98,18 +98,18 @@ export function AddToCartButton({
       </button>
 
       {state === "added" && (
-        <p role="status" className="mt-2 text-sm text-emerald-600 dark:text-emerald-400">
-          Added to your cart.{" "}
-          <Link href="/cart" className="font-medium underline">
+        <p role="status" className="mt-2 font-mono text-sm text-emerald-600 dark:text-emerald-400">
+          Added to cart.{" "}
+          <Link href="/cart" className="font-medium underline underline-offset-4">
             View cart
           </Link>
         </p>
       )}
 
       {needLogin && (
-        <p role="status" className="mt-2 text-sm text-amber-600 dark:text-amber-400">
+        <p role="status" className="mt-2 font-mono text-sm text-amber-600 dark:text-amber-400">
           Please{" "}
-          <Link href="/account/login?next=/products" className="font-medium underline">
+          <Link href="/account/login?next=/products" className="font-medium underline underline-offset-4">
             sign in
           </Link>{" "}
           to add items to your cart.
@@ -117,7 +117,7 @@ export function AddToCartButton({
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-2 font-mono text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

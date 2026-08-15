@@ -15,11 +15,11 @@ const statusMeta: Record<OrderStatus, { label: string; className: string }> = {
   },
   PROCESSING: {
     label: "Processing",
-    className: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300",
+    className: "bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300",
   },
   SHIPPED: {
     label: "Shipped",
-    className: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
+    className: "bg-steel-100 text-steel-700 dark:bg-steel-950 dark:text-steel-400",
   },
   DELIVERED: {
     label: "Delivered",

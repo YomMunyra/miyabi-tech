@@ -23,13 +23,16 @@ export default async function AdminCustomersPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold text-foreground">Customers</h1>
+      <div className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
+        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">Users</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Customers</h1>
+      </div>
       {customers.length === 0 ? (
-        <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">No customers yet.</p>
+        <p className="mt-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">No customers yet.</p>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="mt-4 overflow-x-auto rounded-md border border-zinc-200 dark:border-zinc-800">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            <thead className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Email</th>
@@ -41,25 +44,25 @@ export default async function AdminCustomersPage() {
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {customers.map((customer) => (
-                <tr key={customer.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
+                <tr key={customer.id} className="hover:bg-steel-50 dark:hover:bg-zinc-900/40">
                   <td className="px-4 py-3 font-medium text-foreground">{customer.name}</td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{customer.email}</td>
+                  <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">{customer.email}</td>
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
+                      className={`inline-flex rounded-full px-2 py-0.5 font-mono text-xs font-medium ${
                         customer.role === "ADMIN"
-                          ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                          ? "bg-steel-700 text-white dark:bg-steel-400 dark:text-steel-950"
                           : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                       }`}
                     >
-                      {customer.role === "ADMIN" ? "Admin" : "Customer"}
+                      {customer.role === "ADMIN" ? "ADMIN" : "CUSTOMER"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                  <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">
                     {new Date(customer.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3 text-right text-zinc-600 dark:text-zinc-400">{customer.orderCount}</td>
-                  <td className="px-4 py-3 text-right font-medium text-foreground">${customer.totalSpent}</td>
+                  <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">{customer.orderCount}</td>
+                  <td className="px-4 py-3 text-right font-mono font-medium text-foreground">${customer.totalSpent}</td>
                 </tr>
               ))}
             </tbody>

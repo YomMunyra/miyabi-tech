@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const inputClass =
-  "w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300";
+  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400";
 
 export function CheckoutForm() {
   const router = useRouter();
@@ -82,12 +82,14 @@ export function CheckoutForm() {
     }
   }
 
-  const labelClass = "text-sm font-medium";
+  const labelClass = "font-mono text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <fieldset>
-        <legend className="text-sm font-semibold text-foreground">Shipping address</legend>
+        <legend className="font-mono text-sm font-semibold uppercase tracking-wide text-foreground">
+          Shipping address
+        </legend>
 
         <div className="mt-3 flex flex-col gap-4">
           <div className="flex flex-col gap-1">
@@ -152,12 +154,12 @@ export function CheckoutForm() {
       <button
         type="submit"
         disabled={pending || !csrfToken}
-        className="rounded-md bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-300"
+        className="rounded-md bg-steel-700 px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400"
       >
         {pending ? "Placing order…" : "Place order"}
       </button>
 
-      <p className="text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
         No payment is processed in this demo — placing the order confirms it for shipping.
       </p>
     </form>

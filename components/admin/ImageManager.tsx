@@ -20,7 +20,7 @@ export type ImageRow = {
 };
 
 const buttonGhost =
-  "rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-300";
+  "rounded-md border border-zinc-300 px-3 py-1.5 font-mono text-xs font-medium text-zinc-700 transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
 
 export function ImageManager({ productId, images }: { productId: number; images: ImageRow[] }) {
   const router = useRouter();
@@ -116,7 +116,7 @@ export function ImageManager({ productId, images }: { productId: number; images:
 
   return (
     <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Images</h4>
+      <h4 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Images</h4>
       {error && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
       {rows.length === 0 ? (
         <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No images yet.</p>
@@ -128,11 +128,11 @@ export function ImageManager({ productId, images }: { productId: number; images:
               <img
                 src={image.url}
                 alt={image.alt ?? "Product image"}
-                className={`h-16 w-16 rounded object-cover ${image.isPrimary ? "ring-2 ring-zinc-900 dark:ring-zinc-100" : ""}`}
+                className={`h-16 w-16 rounded object-cover ${image.isPrimary ? "ring-2 ring-steel-600 dark:ring-steel-400" : ""}`}
               />
               <div className="flex gap-1">
                 {image.isPrimary ? (
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400">Primary</span>
+                  <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">Primary</span>
                 ) : (
                   <button type="button" onClick={() => handleSetPrimary(image.id)} disabled={pending} className={buttonGhost}>
                     Make primary
@@ -152,7 +152,7 @@ export function ImageManager({ productId, images }: { productId: number; images:
           name="file"
           accept="image/png,image/jpeg,image/gif,image/webp"
           disabled={pending}
-          className="text-sm text-zinc-600 file:mr-2 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200 dark:text-zinc-400 dark:file:bg-zinc-800 dark:file:text-zinc-300"
+          className="font-mono text-sm text-zinc-600 file:mr-2 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200 dark:text-zinc-400 dark:file:bg-zinc-800 dark:file:text-zinc-300"
         />
         <button type="submit" disabled={pending || !csrfToken} className={buttonGhost}>
           {pending ? "Uploading…" : "Upload"}

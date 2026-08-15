@@ -45,7 +45,7 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={pending || !csrfToken}
-      className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium transition-colors hover:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:focus-visible:outline-zinc-300"
+      className="rounded-md border border-zinc-300 px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400"
     >
       {pending ? "Signing out…" : "Sign out"}
     </button>

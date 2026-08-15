@@ -23,9 +23,9 @@ export function Pagination({
   }
 
   const base =
-    "rounded-md border border-zinc-300 px-3 py-1.5 text-sm transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:border-zinc-700 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-300";
+    "rounded-md border border-zinc-300 px-3 py-1.5 text-sm transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
   const current =
-    "rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:bg-zinc-100 dark:text-zinc-900 dark:focus-visible:outline-zinc-300";
+    "rounded-md bg-steel-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:bg-steel-400 dark:text-steel-950 dark:focus-visible:outline-steel-400";
 
   return (
     <nav className="flex items-center justify-center gap-1.5 py-8" aria-label="Pagination">

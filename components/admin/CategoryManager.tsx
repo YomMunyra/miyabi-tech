@@ -19,12 +19,12 @@ export type AdminCategoryRow = {
 };
 
 const input =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300";
+  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400";
 const buttonPrimary =
-  "rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-300";
+  "rounded-md bg-steel-700 px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400";
 const buttonGhost =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-300";
-const label = "text-xs font-medium uppercase tracking-wide text-zinc-500";
+  "rounded-md border border-zinc-300 px-3 py-2 font-mono text-sm font-medium text-zinc-700 transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
+const label = "font-mono text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 export function CategoryManager({ categories }: { categories: AdminCategoryRow[] }) {
   const router = useRouter();
@@ -133,8 +133,8 @@ export function CategoryManager({ categories }: { categories: AdminCategoryRow[]
       {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <section>
-        <h2 className="text-lg font-medium text-foreground">Add category</h2>
-        <form onSubmit={handleCreate} className="mt-3 grid grid-cols-1 gap-3 rounded-lg border border-zinc-200 p-4 sm:grid-cols-2 dark:border-zinc-800">
+        <h2 className="font-mono text-sm font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Add category</h2>
+        <form onSubmit={handleCreate} className="mt-3 grid grid-cols-1 gap-3 rounded-md border border-zinc-200 p-4 sm:grid-cols-2 dark:border-zinc-800">
           <label className="flex flex-col gap-1">
             <span className={label}>Name</span>
             <input name="name" required minLength={2} maxLength={100} className={input} placeholder="e.g. Power Supplies…" />
@@ -155,7 +155,7 @@ export function CategoryManager({ categories }: { categories: AdminCategoryRow[]
 
       <section className="flex flex-col gap-4">
         {rows.map((row) => (
-          <div key={row.id} className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+          <div key={row.id} className="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
             {editingId === row.id ? (
               <form onSubmit={(event) => handleUpdate(event, row.id)} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <input name="name" defaultValue={row.name} required minLength={2} maxLength={100} className={input} />
@@ -173,8 +173,8 @@ export function CategoryManager({ categories }: { categories: AdminCategoryRow[]
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h3 className="font-medium text-foreground">{row.name}</h3>
-                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                    /{row.slug} · {row.productCount} product{row.productCount === 1 ? "" : "s"}
+                  <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
+                    /{row.slug} · {row.productCount} item{row.productCount === 1 ? "" : "s"}
                   </p>
                   {row.description && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{row.description}</p>}
                 </div>

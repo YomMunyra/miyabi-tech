@@ -39,7 +39,7 @@ export function QuantityStepper({
   }
 
   const step =
-    "flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 text-lg transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-300";
+    "flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 text-lg transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
 
   return (
     <div className="inline-flex items-center gap-1" aria-label="Quantity">
@@ -60,7 +60,7 @@ export function QuantityStepper({
             event.currentTarget.blur();
           }
         }}
-        className="h-9 w-14 rounded-md border border-zinc-300 text-center text-sm focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300"
+        className="h-9 w-14 rounded-md border border-zinc-300 text-center font-mono text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400"
         aria-label="Quantity value"
       />
       <button type="button" className={step} onClick={() => commit(value + 1)} disabled={disabled || value >= max} aria-label="Increase quantity">

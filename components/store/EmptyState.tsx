@@ -15,11 +15,11 @@ export function EmptyState({
   actionLabel?: string;
 }) {
   const action =
-    "rounded-md bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-300";
+    "rounded-md bg-steel-700 px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400";
 
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-zinc-300 text-2xl text-zinc-400 dark:border-zinc-700 dark:text-zinc-500">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-steel-300 font-mono text-2xl text-steel-500 dark:border-steel-800 dark:text-steel-400">
         {"∅"}
       </div>
       <h2 className="text-lg font-semibold text-foreground">{title}</h2>

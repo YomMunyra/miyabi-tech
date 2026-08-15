@@ -45,31 +45,30 @@ export default async function OrderDetailPage({
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-16">
       {confirmed === "1" && (
-        <div className="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-          <p className="font-semibold">Order confirmed — thank you!</p>
+        <div className="mb-6 rounded-md border border-steel-300 bg-steel-50 px-4 py-3 font-mono text-sm text-steel-900 dark:border-steel-800 dark:bg-steel-950 dark:text-steel-300">
+          <p className="font-semibold uppercase tracking-wide">Order confirmed</p>
           <p className="mt-1">
-            Your order <span className="font-medium">{order.orderNumber}</span> has been placed and our team will
-            start preparing it for shipping.
+            {order.orderNumber} has been placed — our team will start preparing it for shipping.
           </p>
         </div>
       )}
 
-      <nav className="text-sm text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
-        <Link href="/account" className="underline">
+      <nav className="font-mono text-sm text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
+        <Link href="/account" className="underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
           Account
         </Link>
         {" / "}
-        <Link href="/account/orders" className="underline">
+        <Link href="/account/orders" className="underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
           Orders
         </Link>
         {" / "}
-        <span>{order.orderNumber}</span>
+        <span className="text-foreground">{order.orderNumber}</span>
       </nav>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">{order.orderNumber}</h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <h1 className="font-mono text-2xl font-semibold tracking-tight text-foreground">{order.orderNumber}</h1>
+          <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
             Placed {formatDate(order.createdAt)}
           </p>
         </div>
@@ -77,8 +76,8 @@ export default async function OrderDetailPage({
       </div>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2">
-        <section className="rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <section className="rounded-md border border-zinc-200 p-5 dark:border-zinc-800">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">
             Shipping address
           </h2>
           <address className="mt-3 text-sm not-italic text-zinc-600 dark:text-zinc-400">
@@ -93,11 +92,11 @@ export default async function OrderDetailPage({
           </address>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <section className="rounded-md border border-zinc-200 p-5 dark:border-zinc-800">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">
             Order summary
           </h2>
-          <dl className="mt-3 space-y-2 text-sm">
+          <dl className="mt-3 space-y-2 font-mono text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-zinc-500 dark:text-zinc-400">Subtotal</dt>
               <dd className="font-medium text-foreground">{formatPrice(order.subtotal)}</dd>
@@ -107,15 +106,15 @@ export default async function OrderDetailPage({
               <dd className="font-medium text-foreground">{formatPrice(order.shippingCost)}</dd>
             </div>
             <div className="flex justify-between gap-4 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-              <dt className="font-semibold text-foreground">Total</dt>
+              <dt className="font-semibold text-foreground">TOTAL</dt>
               <dd className="font-semibold text-foreground">{formatPrice(order.total)}</dd>
             </div>
           </dl>
         </section>
       </div>
 
-      <section className="mt-6 rounded-lg border border-zinc-200 dark:border-zinc-800">
-        <h2 className="border-b border-zinc-200 px-5 py-4 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+      <section className="mt-6 rounded-md border border-zinc-200 dark:border-zinc-800">
+        <h2 className="border-b border-zinc-200 px-5 py-4 font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:border-zinc-800 dark:text-steel-400">
           Items
         </h2>
         <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -123,18 +122,18 @@ export default async function OrderDetailPage({
             <li key={`${item.productId}-${index}`} className="flex items-center justify-between gap-4 px-5 py-4">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">{item.productName}</p>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
                   {item.quantity} × {formatPrice(item.unitPrice)}
                 </p>
               </div>
-              <span className="shrink-0 text-sm font-semibold text-foreground">{formatPrice(item.lineTotal)}</span>
+              <span className="shrink-0 font-mono text-sm font-semibold text-foreground">{formatPrice(item.lineTotal)}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <p className="mt-6 text-sm">
-        <Link href="/account/orders" className="font-medium text-foreground underline">
+      <p className="mt-6 font-mono text-sm">
+        <Link href="/account/orders" className="font-medium text-steel-700 underline underline-offset-4 dark:text-steel-400">
           Back to all orders
         </Link>
       </p>

@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 
 function deltaBadge(delta: number) {
   if (delta > 0) {
-    return <span className="font-medium text-emerald-700 dark:text-emerald-400">+{delta}</span>;
+    return <span className="font-mono font-medium text-emerald-700 dark:text-emerald-400">+{delta}</span>;
   }
-  return <span className="font-medium text-red-700 dark:text-red-400">{delta}</span>;
+  return <span className="font-mono font-medium text-red-700 dark:text-red-400">{delta}</span>;
 }
 
 export default async function AdminInventoryHistoryPage({ params }: { params: Promise<{ productId: string }> }) {
@@ -36,8 +36,8 @@ export default async function AdminInventoryHistoryPage({ params }: { params: Pr
   if (!data) {
     return (
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-        <h1 className="text-2xl font-semibold text-foreground">Inventory history</h1>
-        <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">Product not found.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Inventory history</h1>
+        <p className="mt-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">Product not found.</p>
       </div>
     );
   }
@@ -46,22 +46,22 @@ export default async function AdminInventoryHistoryPage({ params }: { params: Pr
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-      <Link href="/admin/inventory" className="text-sm font-medium text-foreground underline">
+      <Link href="/admin/inventory" className="font-mono text-sm font-medium text-steel-700 underline underline-offset-4 dark:text-steel-400">
         ← Back to inventory
       </Link>
 
-      <h1 className="mt-2 text-2xl font-semibold text-foreground">{product.name}</h1>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{product.name}</h1>
+      <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
         {product.category.name} · SKU {product.sku} · Current stock {product.stock} (
         {stockStatus(product.stock) === "out" ? "out of stock" : stockStatus(product.stock) === "low" ? "low stock" : "in stock"})
       </p>
 
-      <h2 className="mt-8 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <h2 className="mt-8 font-mono text-sm font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">
         Audit history ({events.length})
       </h2>
 
       {events.length === 0 ? (
-        <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-3 font-mono text-sm text-zinc-500 dark:text-zinc-400">
           No inventory changes recorded yet. Adjustments and stock changes made during checkout will appear here.
         </p>
       ) : (
@@ -70,9 +70,9 @@ export default async function AdminInventoryHistoryPage({ params }: { params: Pr
             <li key={event.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium">{deltaBadge(event.delta)}</span>
-                <span className="text-sm text-zinc-700 dark:text-zinc-300">{event.reason}</span>
+                <span className="font-mono text-sm text-zinc-700 dark:text-zinc-300">{event.reason}</span>
               </div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                 {new Date(event.createdAt).toLocaleString()} · {event.admin ? event.admin.name : "System"}
               </div>
             </li>

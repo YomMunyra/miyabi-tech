@@ -14,12 +14,12 @@ import type { ProductSummary } from "@/lib/services/products";
 function StockBadge({ stock }: { stock: number }) {
   const status = stockStatus(stock);
   if (status === "out") {
-    return <span className="text-xs text-red-600 dark:text-red-400">Out of stock</span>;
+    return <span className="font-mono text-xs text-red-600 dark:text-red-400">Out of stock</span>;
   }
   if (status === "low") {
-    return <span className="text-xs text-amber-600 dark:text-amber-400">Only {stock} left</span>;
+    return <span className="font-mono text-xs text-amber-600 dark:text-amber-400">Only {stock} left</span>;
   }
-  return <span className="text-xs text-emerald-600 dark:text-emerald-400">In stock</span>;
+  return <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400">In stock</span>;
 }
 
 export function ProductCard({ product }: { product: ProductSummary }) {
@@ -30,35 +30,35 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group relative block overflow-hidden rounded-lg border border-zinc-200 bg-white transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+      className="group relative block overflow-hidden rounded-md border border-zinc-200 bg-white transition-colors hover:border-steel-600 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-steel-400"
     >
-      <div className={`relative aspect-square w-full ${status === "out" ? "opacity-60" : ""}`}>
+      <div className={`relative w-full overflow-hidden border-b border-zinc-100 dark:border-zinc-800 ${status === "out" ? "opacity-60" : ""}`}>
         {hasImage && primary ? (
           // eslint-disable-next-line @next/next/no-img-element -- plain <img> for dynamic product files that may not exist yet
           <img
             src={primary.url}
             alt={primary.alt ?? product.name}
-            className="aspect-square w-full object-cover"
+            className="aspect-[4/3] w-full object-cover"
           />
         ) : (
-          <div className="flex aspect-square w-full items-center justify-center bg-zinc-100 text-5xl font-semibold text-zinc-300 dark:bg-zinc-800 dark:text-zinc-700">
+          <div className="flex aspect-[4/3] w-full items-center justify-center bg-steel-50 font-mono text-5xl font-bold text-steel-300 dark:bg-zinc-900 dark:text-zinc-700">
             {product.name.charAt(0).toUpperCase()}
           </div>
         )}
         {status === "out" && (
-          <span className="absolute left-3 top-3 rounded-md bg-zinc-900/80 px-2 py-1 text-xs font-medium text-white dark:bg-black/80">
-            Out of stock
+          <span className="absolute left-3 top-3 rounded-sm bg-zinc-900/80 px-2 py-1 font-mono text-xs text-white dark:bg-black/80">
+            OUT
           </span>
         )}
       </div>
 
       <div className="p-4">
-        <p className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
           {product.category.name}
         </p>
-        <h2 className="mt-1 line-clamp-2 font-medium text-foreground">{product.name}</h2>
+        <h2 className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-foreground">{product.name}</h2>
         <div className="mt-2 flex items-center justify-between">
-          <span className="font-semibold text-foreground">{formatPrice(product.price)}</span>
+          <span className="font-mono text-base font-semibold text-foreground">{formatPrice(product.price)}</span>
           <StockBadge stock={product.stock} />
         </div>
       </div>

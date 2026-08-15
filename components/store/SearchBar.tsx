@@ -25,7 +25,7 @@ export function SearchBar({ className = "" }: { className?: string }) {
           name="q"
           type="search"
           placeholder="Search products…"
-          className="w-full rounded-md border border-zinc-300 bg-white py-1.5 pl-8 pr-3 text-sm text-foreground placeholder:text-zinc-400 focus:border-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-visible:outline-zinc-300"
+          className="w-full rounded-md border border-zinc-300 bg-white py-1.5 pl-8 pr-3 font-mono text-sm text-foreground placeholder:text-zinc-400 focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400"
         />
       </div>
     </form>

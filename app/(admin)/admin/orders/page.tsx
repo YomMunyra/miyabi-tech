@@ -25,13 +25,16 @@ export default async function AdminOrdersPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold text-foreground">Orders</h1>
+      <div className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
+        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">Fulfillment</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Orders</h1>
+      </div>
       {orders.length === 0 ? (
-        <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">No orders yet.</p>
+        <p className="mt-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">No orders yet.</p>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="mt-4 overflow-x-auto rounded-md border border-zinc-200 dark:border-zinc-800">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            <thead className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Customer</th>
@@ -43,21 +46,21 @@ export default async function AdminOrdersPage() {
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {orders.map((order) => (
-                <tr key={order.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
+                <tr key={order.id} className="hover:bg-steel-50 dark:hover:bg-zinc-900/40">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/orders/${order.orderNumber}`} className="font-medium text-foreground underline-offset-2 hover:underline">
+                    <Link href={`/admin/orders/${order.orderNumber}`} className="font-mono font-medium text-foreground underline-offset-2 hover:text-steel-700 hover:underline dark:hover:text-steel-400">
                       {order.orderNumber}
                     </Link>
                   </td>
                   <td className="px-4 py-3">
                     <span className="font-medium text-foreground">{order.customer.name}</span>
-                    <span className="block text-xs text-zinc-500 dark:text-zinc-400">{order.customer.email}</span>
+                    <span className="block font-mono text-xs text-zinc-500 dark:text-zinc-400">{order.customer.email}</span>
                   </td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                  <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">
                     {new Date(order.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{order.itemCount}</td>
-                  <td className="px-4 py-3 text-right font-medium text-foreground">${order.total}</td>
+                  <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">{order.itemCount}</td>
+                  <td className="px-4 py-3 text-right font-mono font-medium text-foreground">${order.total}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={order.status} />
                   </td>

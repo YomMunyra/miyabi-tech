@@ -30,7 +30,7 @@ export default function AdminError({
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-6 rounded-md bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+        className="mt-6 rounded-md bg-steel-700 px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300"
       >
         Try again
       </button>

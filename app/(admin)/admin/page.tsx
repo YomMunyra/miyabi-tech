@@ -7,7 +7,6 @@ import { getDashboardStats } from "@/lib/services/stats";
 import { listLowStockProducts } from "@/lib/services/inventory";
 import { formatPrice } from "@/lib/format";
 import { StatusBadge } from "@/components/store/StatusBadge";
-import { LogoutButton } from "@/components/auth/logout-button";
 
 export const metadata: Metadata = {
   title: "Admin — Miyabi Tech",
@@ -22,9 +21,8 @@ export default async function AdminPage() {
   // Server-side authorization. The proxy gates /admin, but this page re-checks
   // the session AND the role from the database — hiding the nav link is not
   // enough, and middleware alone is never trusted.
-  let user;
   try {
-    user = await requireAdmin();
+    await requireAdmin();
   } catch (error) {
     if (error instanceof ForbiddenError) redirect("/account");
     if (error instanceof UnauthorizedError) redirect("/account/login");
@@ -39,15 +37,7 @@ export default async function AdminPage() {
         <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
           Console
         </p>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Dashboard</h1>
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-              {user.name} · {user.email}
-            </span>
-            <LogoutButton />
-          </div>
-        </div>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Dashboard</h1>
       </div>
 
       <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

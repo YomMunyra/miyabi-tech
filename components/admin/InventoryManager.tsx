@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { stockStatus } from "@/lib/storefront";
+import type { StockStatus } from "@/lib/storefront";
 import { buttonPrimary, input, label, num } from "@/components/admin/styles";
 import { AdminTable, tableBody, tableCell, tableHeader, tableRow } from "@/components/admin/AdminTable";
 import { EmptyState } from "@/components/store/EmptyState";
@@ -49,6 +50,17 @@ function stockBadge(stock: number) {
       In stock
     </span>
   );
+}
+
+// Display-only scale for the stock bar: the bar reads full at this many units
+// so real single/double-digit stock levels stay visible. Strictly a visual
+// ceiling — it never changes stock values or the MAX_STOCK validation ceiling.
+const STOCK_BAR_FULL = 100;
+
+function stockFill(status: StockStatus): string {
+  if (status === "low") return "bg-amber-400";
+  if (status === "out") return "bg-red-400";
+  return "bg-steel-500 dark:bg-steel-400";
 }
 
 export function InventoryManager({ products }: { products: InventoryRow[] }) {
@@ -120,57 +132,77 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
             </tr>
           </thead>
           <tbody className={tableBody}>
-            {rows.map((row) => (
-              <tr key={row.id} className={tableRow}>
-                <td className={tableCell}>
-                  <span className="font-medium text-foreground">{row.name}</span>
-                  <span className="block font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                    {row.categoryName} · SKU {row.sku}
-                  </span>
-                </td>
-                <td className={tableCell}>
-                  <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-xs ${
-                      row.isActive
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
-                        : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                    }`}
-                  >
-                    {row.isActive ? "ACTIVE" : "HIDDEN"}
-                  </span>
-                </td>
-                <td className={`${tableCell} text-right`}>
-                  <span className={`font-mono text-sm font-medium text-foreground ${num}`}>{row.stock}</span>
-                  <span className="mt-1 block">{stockBadge(row.stock)}</span>
-                </td>
-                <td className={tableCell}>
-                  <form
-                    onSubmit={(event) => handleAdjust(event, row.id)}
-                    className="flex flex-wrap items-end gap-2"
-                  >
-                    <label className="flex flex-col gap-1">
-                      <span className={label}>Change</span>
-                      <input name="delta" type="number" required min="-1000000" max="1000000" step="1" placeholder="+/- units" className={`${input} w-24`} />
-                    </label>
-                    <label className="flex flex-col gap-1">
-                      <span className={label}>Reason</span>
-                      <input name="reason" required minLength={3} maxLength={500} placeholder="e.g. restock shipment INB-2041…" className={`${input} w-48`} />
-                    </label>
-                    <button type="submit" disabled={pendingId === row.id || !csrfToken} className={buttonPrimary}>
-                      {pendingId === row.id ? "Applying…" : "Apply"}
-                    </button>
-                  </form>
-                </td>
-                <td className={tableCell}>
-                  <Link
-                    href={`/admin/inventory/${row.id}`}
-                    className="font-mono text-sm font-medium text-foreground underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400"
-                  >
-                    History
-                  </Link>
-                </td>
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const status = stockStatus(row.stock);
+              const pct = Math.min(100, Math.max(0, Math.round((row.stock / STOCK_BAR_FULL) * 100)));
+              return (
+                <tr key={row.id} className={tableRow}>
+                  <td className={tableCell}>
+                    <span className="font-medium text-foreground">{row.name}</span>
+                    <span className="block font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                      {row.categoryName} · SKU {row.sku}
+                    </span>
+                  </td>
+                  <td className={tableCell}>
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-mono text-xs ${
+                        row.isActive
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                          : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                      }`}
+                    >
+                      {row.isActive ? "ACTIVE" : "HIDDEN"}
+                    </span>
+                  </td>
+                  <td className={tableCell}>
+                    <div className="flex items-center justify-end gap-3">
+                      <div
+                        className="w-28 shrink-0"
+                        role="img"
+                        aria-label={`${row.stock} units in stock`}
+                        title={`${row.stock} units in stock`}
+                      >
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                          <div
+                            aria-hidden="true"
+                            className={`h-full rounded-full ${stockFill(status)}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                      <span className={`font-mono text-sm font-medium text-foreground ${num}`}>{row.stock}</span>
+                    </div>
+                    <span className="mt-1 block text-right">{stockBadge(row.stock)}</span>
+                  </td>
+                  <td className={tableCell}>
+                    <form
+                      onSubmit={(event) => handleAdjust(event, row.id)}
+                      className="flex flex-wrap items-end gap-2"
+                    >
+                      <label className="flex flex-col gap-1">
+                        <span className={label}>Change</span>
+                        <input name="delta" type="number" required min="-1000000" max="1000000" step="1" placeholder="+/- units" className={`${input} w-24`} />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className={label}>Reason</span>
+                        <input name="reason" required minLength={3} maxLength={500} placeholder="e.g. restock shipment INB-2041…" className={`${input} w-48`} />
+                      </label>
+                      <button type="submit" disabled={pendingId === row.id || !csrfToken} className={buttonPrimary}>
+                        {pendingId === row.id ? "Applying…" : "Apply"}
+                      </button>
+                    </form>
+                  </td>
+                  <td className={tableCell}>
+                    <Link
+                      href={`/admin/inventory/${row.id}`}
+                      className="font-mono text-sm font-medium text-foreground underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400"
+                    >
+                      History
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </AdminTable>
       )}

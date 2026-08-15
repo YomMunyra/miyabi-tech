@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImageManager } from "@/components/admin/ImageManager";
 import type { ImageRow } from "@/components/admin/ImageManager";
+import { formatPrice } from "@/lib/format";
 
 // Client-side product manager for the admin area.
 //
@@ -295,7 +296,7 @@ export function ProductManager({
                     </span>
                   </div>
                   <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
-                    {row.categoryName} · SKU {row.sku} · ${row.price} · Stock {row.stock}
+                    {row.categoryName} · SKU {row.sku} · {formatPrice(row.price)} · Stock {row.stock}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

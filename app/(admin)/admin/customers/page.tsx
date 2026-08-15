@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import { listCustomers } from "@/lib/services/admin-customers";
+import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Customers — Admin",
@@ -62,7 +63,7 @@ export default async function AdminCustomersPage() {
                     {new Date(customer.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">{customer.orderCount}</td>
-                  <td className="px-4 py-3 text-right font-mono font-medium text-foreground">${customer.totalSpent}</td>
+                  <td className="px-4 py-3 text-right font-mono font-medium text-foreground">{formatPrice(customer.totalSpent)}</td>
                 </tr>
               ))}
             </tbody>

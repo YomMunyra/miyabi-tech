@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import { listAllOrders } from "@/lib/services/admin-orders";
 import { StatusBadge } from "@/components/store/StatusBadge";
+import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Orders — Admin",
@@ -60,7 +61,7 @@ export default async function AdminOrdersPage() {
                     {new Date(order.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">{order.itemCount}</td>
-                  <td className="px-4 py-3 text-right font-mono font-medium text-foreground">${order.total}</td>
+                  <td className="px-4 py-3 text-right font-mono font-medium text-foreground">{formatPrice(order.total)}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={order.status} />
                   </td>

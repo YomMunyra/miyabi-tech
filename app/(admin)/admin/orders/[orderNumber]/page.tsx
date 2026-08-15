@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/lib/errors";
 import { allowedTransitions, getAdminOrder } from "@/lib/services/admin-orders";
 import { OrderStatusManager } from "@/components/admin/OrderStatusManager";
+import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Order detail — Admin",
@@ -91,9 +92,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             {order.items.map((item, index) => (
               <tr key={`${item.productId}-${index}`}>
                 <td className="px-4 py-3 font-medium text-foreground">{item.productName}</td>
-                <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">${item.unitPrice}</td>
+                <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">{formatPrice(item.unitPrice)}</td>
                 <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">{item.quantity}</td>
-                <td className="px-4 py-3 text-right font-mono font-medium text-foreground">${item.lineTotal}</td>
+                <td className="px-4 py-3 text-right font-mono font-medium text-foreground">{formatPrice(item.lineTotal)}</td>
               </tr>
             ))}
           </tbody>
@@ -102,13 +103,13 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
       <div className="mt-4 flex flex-col items-end gap-1 font-mono text-sm">
         <p className="text-zinc-600 dark:text-zinc-400">
-          Subtotal <span className="font-medium text-foreground">${order.subtotal}</span>
+          Subtotal <span className="font-medium text-foreground">{formatPrice(order.subtotal)}</span>
         </p>
         <p className="text-zinc-600 dark:text-zinc-400">
-          Shipping <span className="font-medium text-foreground">${order.shippingCost}</span>
+          Shipping <span className="font-medium text-foreground">{formatPrice(order.shippingCost)}</span>
         </p>
         <p className="text-lg font-semibold text-foreground">
-          Total <span>${order.total}</span>
+          Total <span>{formatPrice(order.total)}</span>
         </p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import { getDashboardStats } from "@/lib/services/stats";
 import { listLowStockProducts } from "@/lib/services/inventory";
+import { formatPrice } from "@/lib/format";
 import { StatusBadge } from "@/components/store/StatusBadge";
 import { LogoutButton } from "@/components/auth/logout-button";
 
@@ -52,7 +53,7 @@ export default async function AdminPage() {
       <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={card}>
           <h2 className={statLabel}>Total revenue</h2>
-          <p className="mt-2 font-mono text-2xl font-semibold text-foreground">${stats.totalRevenue}</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-foreground">{formatPrice(stats.totalRevenue)}</p>
           <p className="mt-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">excludes cancelled orders</p>
         </div>
         <div className={card}>
@@ -70,7 +71,7 @@ export default async function AdminPage() {
         </div>
         <div className={card}>
           <h2 className={statLabel}>Avg order value</h2>
-          <p className="mt-2 font-mono text-2xl font-semibold text-foreground">${stats.avgOrderValue}</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-foreground">{formatPrice(stats.avgOrderValue)}</p>
         </div>
         <div className={card}>
           <h2 className={statLabel}>Units sold</h2>
@@ -99,7 +100,7 @@ export default async function AdminPage() {
                     {order.orderNumber}
                   </Link>
                   <span className="text-zinc-500 dark:text-zinc-400">{order.customer.name}</span>
-                  <span className="ml-auto font-semibold text-foreground">${order.total}</span>
+                  <span className="ml-auto font-semibold text-foreground">{formatPrice(order.total)}</span>
                   <StatusBadge status={order.status} />
                 </li>
               ))}

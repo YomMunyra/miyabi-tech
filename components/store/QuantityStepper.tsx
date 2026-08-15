@@ -42,7 +42,7 @@ export function QuantityStepper({
     "flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 text-lg transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
 
   return (
-    <div className="inline-flex items-center gap-1" aria-label="Quantity">
+    <div className="inline-flex items-center gap-1" role="group" aria-label="Quantity">
       <button type="button" className={step} onClick={() => commit(value - 1)} disabled={disabled || value <= 1} aria-label="Decrease quantity">
         −
       </button>

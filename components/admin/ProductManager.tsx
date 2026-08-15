@@ -251,11 +251,11 @@ export function ProductManager({
       <AdminTable minWidth="960px">
         <thead className={tableHeader}>
           <tr>
-            <th className={tableCell}>Product</th>
-            <th className={`${tableCell} text-right`}>Price</th>
-            <th className={`${tableCell} text-right`}>Stock</th>
-            <th className={tableCell}>Status</th>
-            <th className={tableCell}>Actions</th>
+            <th scope="col" className={tableCell}>Product</th>
+            <th scope="col" className={`${tableCell} text-right`}>Price</th>
+            <th scope="col" className={`${tableCell} text-right`}>Stock</th>
+            <th scope="col" className={tableCell}>Status</th>
+            <th scope="col" className={tableCell}>Actions</th>
           </tr>
         </thead>
         <tbody className={tableBody}>

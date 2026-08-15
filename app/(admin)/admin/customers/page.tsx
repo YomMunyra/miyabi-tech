@@ -53,10 +53,10 @@ export default async function AdminCustomersPage() {
         <AdminTable>
           <thead className={tableHeader}>
             <tr>
-              <th className={tableCell}>Customer</th>
-              <th className={`${tableCell} text-right`}>Orders</th>
-              <th className={`${tableCell} text-right`}>Spent</th>
-              <th className={tableCell}>Joined</th>
+              <th scope="col" className={tableCell}>Customer</th>
+              <th scope="col" className={`${tableCell} text-right`}>Orders</th>
+              <th scope="col" className={`${tableCell} text-right`}>Spent</th>
+              <th scope="col" className={tableCell}>Joined</th>
             </tr>
           </thead>
           <tbody className={tableBody}>

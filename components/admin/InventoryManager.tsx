@@ -124,11 +124,11 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
         <AdminTable minWidth="880px">
           <thead className={tableHeader}>
             <tr>
-              <th className={tableCell}>Product</th>
-              <th className={tableCell}>Status</th>
-              <th className={`${tableCell} text-right`}>Stock</th>
-              <th className={tableCell}>Adjust</th>
-              <th className={tableCell}>History</th>
+              <th scope="col" className={tableCell}>Product</th>
+              <th scope="col" className={tableCell}>Status</th>
+              <th scope="col" className={`${tableCell} text-right`}>Stock</th>
+              <th scope="col" className={tableCell}>Adjust</th>
+              <th scope="col" className={tableCell}>History</th>
             </tr>
           </thead>
           <tbody className={tableBody}>

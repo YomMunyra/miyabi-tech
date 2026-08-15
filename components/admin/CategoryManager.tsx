@@ -151,9 +151,9 @@ export function CategoryManager({ categories }: { categories: AdminCategoryRow[]
       <AdminTable minWidth="640px">
         <thead className={tableHeader}>
           <tr>
-            <th className={tableCell}>Category</th>
-            <th className={`${tableCell} text-right`}>Products</th>
-            <th className={tableCell}>Actions</th>
+            <th scope="col" className={tableCell}>Category</th>
+            <th scope="col" className={`${tableCell} text-right`}>Products</th>
+            <th scope="col" className={tableCell}>Actions</th>
           </tr>
         </thead>
         <tbody className={tableBody}>

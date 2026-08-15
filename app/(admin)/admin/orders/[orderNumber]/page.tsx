@@ -89,10 +89,10 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         <AdminTable minWidth="640px">
           <thead className={tableHeader}>
             <tr>
-              <th className={tableCell}>Item</th>
-              <th className={`${tableCell} text-right`}>Unit price</th>
-              <th className={`${tableCell} text-right`}>Qty</th>
-              <th className={`${tableCell} text-right`}>Line total</th>
+              <th scope="col" className={tableCell}>Item</th>
+              <th scope="col" className={`${tableCell} text-right`}>Unit price</th>
+              <th scope="col" className={`${tableCell} text-right`}>Qty</th>
+              <th scope="col" className={`${tableCell} text-right`}>Line total</th>
             </tr>
           </thead>
           <tbody className={tableBody}>

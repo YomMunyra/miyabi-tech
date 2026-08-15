@@ -120,11 +120,11 @@ export default async function AdminPage() {
               <AdminTable minWidth="640px">
                 <thead className={tableHeader}>
                   <tr>
-                    <th className={tableCell}>Order</th>
-                    <th className={tableCell}>Customer</th>
-                    <th className={`${tableCell} text-right`}>Total</th>
-                    <th className={tableCell}>Status</th>
-                    <th className={tableCell}>Date</th>
+                    <th scope="col" className={tableCell}>Order</th>
+                    <th scope="col" className={tableCell}>Customer</th>
+                    <th scope="col" className={`${tableCell} text-right`}>Total</th>
+                    <th scope="col" className={tableCell}>Status</th>
+                    <th scope="col" className={tableCell}>Date</th>
                   </tr>
                 </thead>
                 <tbody className={tableBody}>

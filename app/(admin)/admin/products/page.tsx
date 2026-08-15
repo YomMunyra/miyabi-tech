@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import { listAdminProducts } from "@/lib/services/products";
 import { listCategories } from "@/lib/services/categories";
+import { isPublicAsset } from "@/lib/image";
 import { ProductManager } from "@/components/admin/ProductManager";
 import type { AdminProductRow } from "@/components/admin/ProductManager";
 
@@ -24,26 +25,30 @@ export default async function AdminProductsPage() {
 
   const [products, categories] = await Promise.all([listAdminProducts(), listCategories()]);
 
-  const rows: AdminProductRow[] = products.map((product) => ({
-    id: product.id,
-    name: product.name,
-    slug: product.slug,
-    sku: product.sku,
-    description: product.description,
-    price: product.price.toString(),
-    stock: product.stock,
-    isActive: product.isActive,
-    categoryId: product.category.id,
-    categoryName: product.category.name,
-    imageUrl: product.images.find((image) => image.isPrimary)?.url ?? product.images[0]?.url ?? null,
-    images: product.images.map((image) => ({
-      id: image.id,
-      url: image.url,
-      alt: image.alt,
-      sortOrder: image.sortOrder,
-      isPrimary: image.isPrimary,
-    })),
-  }));
+  const rows: AdminProductRow[] = products.map((product) => {
+    const candidate =
+      product.images.find((image) => image.isPrimary)?.url ?? product.images[0]?.url ?? null;
+    return {
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      sku: product.sku,
+      description: product.description,
+      price: product.price.toString(),
+      stock: product.stock,
+      isActive: product.isActive,
+      categoryId: product.category.id,
+      categoryName: product.category.name,
+      imageUrl: candidate && isPublicAsset(candidate) ? candidate : null,
+      images: product.images.map((image) => ({
+        id: image.id,
+        url: image.url,
+        alt: image.alt,
+        sortOrder: image.sortOrder,
+        isPrimary: image.isPrimary,
+      })),
+    };
+  });
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">

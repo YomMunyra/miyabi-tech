@@ -283,22 +283,36 @@ export function ProductManager({
               </form>
             ) : (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-medium text-foreground">{row.name}</h3>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${
-                        row.isActive
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
-                          : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                      }`}
-                    >
-                      {row.isActive ? "Active" : "Hidden"}
-                    </span>
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  {row.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail for a validated public asset
+                    <img
+                      src={row.imageUrl}
+                      alt={row.name}
+                      className="h-16 w-16 shrink-0 rounded-sm border border-zinc-200 object-cover dark:border-zinc-800"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-sm bg-steel-50 font-mono text-2xl font-bold text-steel-300 dark:bg-zinc-900 dark:text-zinc-700">
+                      {row.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-medium text-foreground">{row.name}</h3>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs ${
+                          row.isActive
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                            : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                        }`}
+                      >
+                        {row.isActive ? "Active" : "Hidden"}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
+                      {row.categoryName} · SKU {row.sku} · {formatPrice(row.price)} · Stock {row.stock}
+                    </p>
                   </div>
-                  <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
-                    {row.categoryName} · SKU {row.sku} · {formatPrice(row.price)} · Stock {row.stock}
-                  </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <button

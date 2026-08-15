@@ -9,9 +9,10 @@ import Link from "next/link";
 import type { PublicUser } from "@/lib/auth";
 import type { CategorySummary } from "@/lib/services/categories";
 import { SearchBar } from "./SearchBar";
+import { ThemeToggle } from "./ThemeToggle";
 
 const link =
-  "text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-500 dark:text-zinc-400 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-300";
+  "text-sm text-zinc-600 transition-colors hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:text-zinc-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
 
 export function StoreHeader({
   user,
@@ -23,10 +24,10 @@ export function StoreHeader({
   cartCount?: number;
 }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+    <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <div className="mx-auto w-full max-w-6xl px-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
-          <Link href="/" className="text-base font-bold tracking-tight text-foreground">
+          <Link href="/" className="font-mono text-sm font-bold uppercase tracking-widest text-foreground">
             Miyabi Tech
           </Link>
 
@@ -41,6 +42,7 @@ export function StoreHeader({
 
           <div className="ml-auto flex items-center gap-4">
             <SearchBar className="order-last w-full basis-full sm:order-none sm:w-56 sm:basis-auto" />
+            <ThemeToggle />
             <nav className="flex items-center gap-4" aria-label="Account">
               {user ? (
                 <>
@@ -52,7 +54,7 @@ export function StoreHeader({
                   <Link href="/cart" className={`${link} relative`}>
                     Cart
                     {cartCount > 0 && (
-                      <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-zinc-900 px-1 py-0.5 text-[10px] font-semibold leading-none text-white dark:bg-zinc-100 dark:text-zinc-900">
+                      <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-steel-700 px-1 py-0.5 font-mono text-[10px] font-bold leading-none text-white dark:bg-steel-400 dark:text-steel-950">
                         {cartCount}
                       </span>
                     )}
@@ -76,15 +78,15 @@ export function StoreHeader({
         >
           <Link
             href="/products"
-            className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="whitespace-nowrap font-mono text-xs font-medium uppercase tracking-wide text-steel-700 dark:text-steel-400"
           >
-            All products
+            All
           </Link>
           {categories.map((category) => (
             <Link
               key={category.id}
               href={`/categories/${category.slug}`}
-              className="whitespace-nowrap text-sm text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="whitespace-nowrap text-sm text-zinc-600 transition-colors hover:text-steel-700 dark:text-zinc-400 dark:hover:text-steel-400"
             >
               {category.name}
             </Link>

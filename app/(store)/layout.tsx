@@ -3,6 +3,7 @@ import { listCategories } from "@/lib/services/categories";
 import { getCartItemCount } from "@/lib/services/cart";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
+import { AgentationToolbar } from "@/components/store/AgentationToolbar";
 
 // Storefront shell: shared header (nav, search, category browse) and footer.
 // The wrapper is a <div>, not <main>, because leaf pages render their own
@@ -18,6 +19,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         {children}
       </div>
       <StoreFooter />
+      <AgentationToolbar />
     </div>
   );
 }

@@ -221,15 +221,27 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(id: number, db: PrismaClient = prisma): Promise<void> {
-  const existing = await db.product.findUnique({
-    where: { id },
-    include: { _count: { select: { cartItems: true, orderItems: true } } },
-  });
-  if (!existing) throw new NotFoundError("Product not found.");
-  if (existing._count.cartItems > 0 || existing._count.orderItems > 0) {
-    throw new AppError("Cannot delete a product that is in a cart or an order.", 409);
-  }
-  await handleDbError(() => db.product.delete({ where: { id } }));
+  // The reference check and the delete run in one transaction, so a concurrent
+  // checkout cannot slip an order item in between the count and the delete.
+  // Deleting a product also erases its inventory audit trail, so products with
+  // any history (cart, order or InventoryEvent) are rejected — admins should
+  // deactivate (isActive=false) those instead.
+  return handleDbError(() =>
+    db.$transaction(async (tx) => {
+      const existing = await tx.product.findUnique({
+        where: { id },
+        include: { _count: { select: { cartItems: true, orderItems: true, inventoryEvents: true } } },
+      });
+      if (!existing) throw new NotFoundError("Product not found.");
+      if (existing._count.cartItems > 0 || existing._count.orderItems > 0 || existing._count.inventoryEvents > 0) {
+        throw new AppError(
+          "This product cannot be deleted because it has cart, order or inventory history. Deactivate it instead to hide it from the storefront.",
+          409,
+        );
+      }
+      await tx.product.delete({ where: { id } });
+    }),
+  );
 }
 
 // Convenience used by pages/API for re-parsing raw query params into the

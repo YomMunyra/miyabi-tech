@@ -185,6 +185,45 @@ describe("getProductBySlug / updateProduct / deleteProduct", () => {
 
     await expect(deleteProduct(product.id, testDb.client)).rejects.toMatchObject({ statusCode: 409 });
   });
+
+  it("refuses to delete a product that is in an order (409)", async () => {
+    const product = await seedProduct({ sku: "GPU-IN-ORDER", name: "Order GPU", slug: "order-gpu" });
+    const user = await testDb.client.user.create({
+      data: { email: "order@example.com", passwordHash: "hash", name: "Order User", role: "CUSTOMER" },
+    });
+    const order = await testDb.client.order.create({
+      data: {
+        orderNumber: "ORD-DELETE-TEST",
+        userId: user.id,
+        shipRecipient: "Order User",
+        shipLine1: "1 Test St",
+        shipCity: "Testville",
+        shipPostalCode: "12345",
+        shipCountry: "Test",
+        subtotal: 1999.99,
+        tax: 0,
+        shippingCost: 0,
+        total: 1999.99,
+      },
+    });
+    await testDb.client.orderItem.create({
+      data: { orderId: order.id, productId: product.id, productName: product.name, unitPrice: product.price, quantity: 1 },
+    });
+
+    await expect(deleteProduct(product.id, testDb.client)).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it("refuses to delete a product with inventory history (409) and steers towards deactivation", async () => {
+    const product = await seedProduct({ sku: "GPU-IN-EVENTS", name: "Events GPU", slug: "events-gpu" });
+    await testDb.client.inventoryEvent.create({
+      data: { productId: product.id, delta: -2, reason: "test adjustment" },
+    });
+
+    await expect(deleteProduct(product.id, testDb.client)).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringContaining("Deactivate"),
+    });
+  });
 });
 
 describe("listProductsBySlugs", () => {

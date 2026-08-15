@@ -102,7 +102,9 @@ export function ProductManager({
     };
   }, []);
 
-  async function runRequest(request: () => Promise<Response>): Promise<{ ok: boolean; data?: ApiProduct }> {
+  async function runRequest(
+    request: () => Promise<Response>,
+  ): Promise<{ ok: boolean; data?: { product?: ApiProduct; error?: string } }> {
     setPending(true);
     setError(null);
     try {
@@ -148,7 +150,7 @@ export function ProductManager({
         }),
       }),
     );
-    const created = result.data;
+    const created = result.data?.product;
     if (result.ok && created) {
       setRows((prev) => [fromApi(created), ...prev]);
       event.currentTarget.reset();
@@ -173,7 +175,7 @@ export function ProductManager({
         }),
       }),
     );
-    const updated = result.data;
+    const updated = result.data?.product;
     if (result.ok && updated) {
       setRows((prev) => prev.map((row) => (row.id === id ? fromApi(updated) : row)));
       setEditingId(null);

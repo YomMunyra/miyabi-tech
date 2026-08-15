@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImageManager } from "@/components/admin/ImageManager";
 import type { ImageRow } from "@/components/admin/ImageManager";
-import { buttonGhost, buttonPrimary, input, label } from "@/components/admin/styles";
+import { buttonGhost, buttonPrimary, input, label, num } from "@/components/admin/styles";
+import { AdminTable, tableBody, tableCell, tableHeader, tableRow } from "@/components/admin/AdminTable";
 import { formatPrice } from "@/lib/format";
+import { stockStatus } from "@/lib/storefront";
 import { EmptyState } from "@/components/store/EmptyState";
 
 // Client-side product manager for the admin area.
 //
-// Renders a create form and a list of product cards with inline edit, a
-// two-step delete confirm and a per-product image manager (Phase 9). Every
+// Renders a create form and a dense catalog table of products with inline
+// edit, a two-step delete confirm and a per-product image manager. Every
 // action hits the admin API with the CSRF token; the server persists to SQLite
 // before the UI updates (no fake states).
 
@@ -40,7 +42,7 @@ type ApiProduct = {
   stock: number;
   isActive: boolean;
   category: { id: number; name: string };
-images?: { id: number; url: string; alt: string | null; sortOrder: number; isPrimary: boolean }[];
+  images?: { id: number; url: string; alt: string | null; sortOrder: number; isPrimary: boolean }[];
 };
 
 function fromApi(product: ApiProduct): AdminProductRow {
@@ -197,7 +199,10 @@ export function ProductManager({
       {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <section>
-        <h2 className="font-mono text-sm font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Add product</h2>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Add product</h2>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">Images can be added after the product is created.</span>
+        </div>
         <form onSubmit={handleCreate} className="mt-3 grid grid-cols-1 gap-3 rounded-md border border-zinc-200 p-4 sm:grid-cols-2 lg:grid-cols-3 dark:border-zinc-800">
           <label className="flex flex-col gap-1">
             <span className={label}>Name</span>
@@ -243,57 +248,112 @@ export function ProductManager({
 
       {rows.length === 0 && <EmptyState compact title="No products yet" message="Add one above." />}
 
-      <section className="flex flex-col gap-4">
-        {rows.map((row) => (
-          <div key={row.id} className="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
-            {editingId === row.id ? (
-              <form
-                onSubmit={(event) => handleUpdate(event, row.id)}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-              >
-                <input name="name" defaultValue={row.name} required minLength={2} className={input} />
-                <input name="sku" defaultValue={row.sku} required minLength={2} className={input} />
-                <select name="categoryId" defaultValue={row.categoryId} className={input}>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-                <input name="price" defaultValue={row.price} type="number" required min="0.01" step="0.01" className={input} />
-                <input name="stock" defaultValue={row.stock} type="number" required min="0" step="1" className={input} />
-                <label className="flex h-9 items-center gap-2 text-sm">
-                  <input name="isActive" type="checkbox" defaultChecked={row.isActive} className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-700" />
-                  Active
-                </label>
-                <textarea name="description" defaultValue={row.description ?? ""} rows={2} maxLength={2000} className={`${input} sm:col-span-2 lg:col-span-3`} />
-                <div className="flex gap-2 sm:col-span-2 lg:col-span-3">
-                  <button type="submit" disabled={pending} className={buttonPrimary}>
-                    {pending ? "Saving…" : "Save"}
-                  </button>
-                  <button type="button" onClick={() => setEditingId(null)} className={buttonGhost}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                  {row.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail for a validated public asset
-                    <img
-                      src={row.imageUrl}
-                      alt={row.name}
-                      className="h-16 w-16 shrink-0 rounded-sm border border-zinc-200 object-cover dark:border-zinc-800"
-                    />
-                  ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-sm bg-steel-50 font-mono text-2xl font-bold text-steel-300 dark:bg-zinc-900 dark:text-zinc-700">
-                      {row.name.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-medium text-foreground">{row.name}</h3>
+      <AdminTable minWidth="960px">
+        <thead className={tableHeader}>
+          <tr>
+            <th className={tableCell}>Product</th>
+            <th className={`${tableCell} text-right`}>Price</th>
+            <th className={`${tableCell} text-right`}>Stock</th>
+            <th className={tableCell}>Status</th>
+            <th className={tableCell}>Actions</th>
+          </tr>
+        </thead>
+        <tbody className={tableBody}>
+          {rows.map((row) => {
+            const status = stockStatus(row.stock);
+            return (
+              <Fragment key={row.id}>
+                {editingId === row.id ? (
+                  <tr className="bg-zinc-50/50 dark:bg-zinc-900/30">
+                    <td colSpan={5} className={tableCell}>
+                      <form
+                        onSubmit={(event) => handleUpdate(event, row.id)}
+                        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+                      >
+                        <label className="flex flex-col gap-1 lg:col-span-2">
+                          <span className={label}>Name</span>
+                          <input name="name" defaultValue={row.name} required minLength={2} maxLength={200} className={input} />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className={label}>SKU</span>
+                          <input name="sku" defaultValue={row.sku} required minLength={2} maxLength={50} className={input} />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className={label}>Category</span>
+                          <select name="categoryId" defaultValue={row.categoryId} className={input}>
+                            {categories.map((category) => (
+                              <option key={category.id} value={category.id}>
+                                {category.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className={label}>Price (USD)</span>
+                          <input name="price" defaultValue={row.price} type="number" required min="0.01" step="0.01" className={input} />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className={label}>Stock</span>
+                          <input name="stock" defaultValue={row.stock} type="number" required min="0" step="1" className={input} />
+                        </label>
+                        <label className="flex flex-col gap-1 sm:col-span-2 lg:col-span-4">
+                          <span className={label}>Description</span>
+                          <textarea name="description" defaultValue={row.description ?? ""} rows={2} maxLength={2000} className={input} />
+                        </label>
+                        <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2 lg:col-span-5">
+                          <label className="flex h-9 items-center gap-2 text-sm">
+                            <input name="isActive" type="checkbox" defaultChecked={row.isActive} className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-700" />
+                            Active (visible in store)
+                          </label>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button type="submit" disabled={pending} className={buttonPrimary}>
+                              {pending ? "Saving…" : "Save"}
+                            </button>
+                            <button type="button" onClick={() => setEditingId(null)} className={buttonGhost}>
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    </td>
+                  </tr>
+                ) : (
+                  <tr className={tableRow}>
+                    <td className={tableCell}>
+                      <div className="flex items-center gap-3">
+                        {row.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail for a validated public asset
+                          <img
+                            src={row.imageUrl}
+                            alt={row.name}
+                            className="h-16 w-16 shrink-0 rounded-sm border border-zinc-200 object-cover dark:border-zinc-800"
+                          />
+                        ) : (
+                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-sm bg-steel-50 font-mono text-2xl font-bold text-steel-300 dark:bg-zinc-900 dark:text-zinc-700">
+                            {row.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <span className="font-medium text-foreground">{row.name}</span>
+                          <span className="block font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                            {row.categoryName} · SKU {row.sku}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className={`${tableCell} text-right`}>
+                      <span className={`font-mono font-medium text-foreground ${num}`}>{formatPrice(row.price)}</span>
+                    </td>
+                    <td className={`${tableCell} text-right`}>
+                      <span className={`font-mono text-sm font-medium text-foreground ${num}`}>{row.stock}</span>
+                      {status === "low" && (
+                        <span className="ml-1.5 font-mono text-xs text-amber-700 dark:text-amber-300">low</span>
+                      )}
+                      {status === "out" && (
+                        <span className="ml-1.5 font-mono text-xs text-red-700 dark:text-red-400">out</span>
+                      )}
+                    </td>
+                    <td className={tableCell}>
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs ${
                           row.isActive
@@ -303,39 +363,44 @@ export function ProductManager({
                       >
                         {row.isActive ? "Active" : "Hidden"}
                       </span>
-                    </div>
-                    <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
-                      {row.categoryName} · SKU {row.sku} · {formatPrice(row.price)} · Stock {row.stock}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedImagesId(expandedImagesId === row.id ? null : row.id)}
-                    className={buttonGhost}
-                  >
-                    {expandedImagesId === row.id ? "Hide images" : "Images"}
-                  </button>
-                  <button type="button" onClick={() => setEditingId(row.id)} className={buttonGhost}>
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(row.id)}
-                    className={`${buttonGhost} ${
-                      confirmingDeleteId === row.id ? "border-red-300 text-red-600 dark:border-red-800 dark:text-red-400" : ""
-                    }`}
-                  >
-                    {confirmingDeleteId === row.id ? "Confirm delete" : "Delete"}
-                  </button>
-                </div>
-              </div>
-            )}
-            {expandedImagesId === row.id && <ImageManager productId={row.id} images={row.images} />}
-          </div>
-        ))}
-      </section>
+                    </td>
+                    <td className={tableCell}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedImagesId(expandedImagesId === row.id ? null : row.id)}
+                          className={buttonGhost}
+                        >
+                          {expandedImagesId === row.id ? "Hide images" : "Images"}
+                        </button>
+                        <button type="button" onClick={() => setEditingId(row.id)} className={buttonGhost}>
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(row.id)}
+                          className={`${buttonGhost} ${
+                            confirmingDeleteId === row.id ? "border-red-300 text-red-600 dark:border-red-800 dark:text-red-400" : ""
+                          }`}
+                        >
+                          {confirmingDeleteId === row.id ? "Confirm delete" : "Delete"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {expandedImagesId === row.id && (
+                  <tr className="bg-zinc-50/50 dark:bg-zinc-900/30">
+                    <td colSpan={5} className={tableCell}>
+                      <ImageManager productId={row.id} images={row.images} />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </AdminTable>
     </div>
   );
 }

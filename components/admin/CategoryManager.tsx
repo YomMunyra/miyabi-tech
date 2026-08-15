@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { EmptyState } from "@/components/store/EmptyState";
 
 // Client-side category manager for the admin area.
 //
@@ -151,7 +152,7 @@ export function CategoryManager({ categories }: { categories: AdminCategoryRow[]
         </form>
       </section>
 
-      {rows.length === 0 && <p className="text-sm text-zinc-500 dark:text-zinc-400">No categories yet. Add one above.</p>}
+      {rows.length === 0 && <EmptyState compact title="No categories yet" message="Add one above." />}
 
       <section className="flex flex-col gap-4">
         {rows.map((row) => (

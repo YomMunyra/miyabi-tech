@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ImageManager } from "@/components/admin/ImageManager";
 import type { ImageRow } from "@/components/admin/ImageManager";
 import { formatPrice } from "@/lib/format";
+import { EmptyState } from "@/components/store/EmptyState";
 
 // Client-side product manager for the admin area.
 //
@@ -245,7 +246,7 @@ export function ProductManager({
         </form>
       </section>
 
-      {rows.length === 0 && <p className="text-sm text-zinc-500 dark:text-zinc-400">No products yet. Add one above.</p>}
+      {rows.length === 0 && <EmptyState compact title="No products yet" message="Add one above." />}
 
       <section className="flex flex-col gap-4">
         {rows.map((row) => (

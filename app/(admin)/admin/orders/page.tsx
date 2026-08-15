@@ -6,6 +6,7 @@ import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import { listAllOrders } from "@/lib/services/admin-orders";
 import { StatusBadge } from "@/components/store/StatusBadge";
 import { formatPrice } from "@/lib/format";
+import { EmptyState } from "@/components/store/EmptyState";
 
 export const metadata: Metadata = {
   title: "Orders — Admin",
@@ -31,7 +32,9 @@ export default async function AdminOrdersPage() {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Orders</h1>
       </div>
       {orders.length === 0 ? (
-        <p className="mt-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">No orders yet.</p>
+        <div className="mt-4">
+          <EmptyState compact title="No orders yet" />
+        </div>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-md border border-zinc-200 dark:border-zinc-800">
           <table className="w-full min-w-[720px] text-left text-sm">

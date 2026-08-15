@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { stockStatus } from "@/lib/storefront";
+import { EmptyState } from "@/components/store/EmptyState";
 
 // Client-side inventory manager for the admin area (Phase 8).
 //
@@ -109,7 +110,7 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
   return (
     <div className="mt-6 flex flex-col gap-4">
       {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-      {rows.length === 0 && <p className="text-sm text-zinc-500 dark:text-zinc-400">No products yet.</p>}
+      {rows.length === 0 && <EmptyState compact title="No products yet" />}
 
       {rows.map((row) => (
         <div key={row.id} className="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">

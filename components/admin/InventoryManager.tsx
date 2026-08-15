@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { stockStatus } from "@/lib/storefront";
-import { buttonPrimary, input, label } from "@/components/admin/styles";
+import { buttonPrimary, input, label, num } from "@/components/admin/styles";
+import { AdminTable, tableBody, tableCell, tableHeader, tableRow } from "@/components/admin/AdminTable";
 import { EmptyState } from "@/components/store/EmptyState";
 
 // Client-side inventory manager for the admin area (Phase 8).
@@ -105,53 +106,74 @@ export function InventoryManager({ products }: { products: InventoryRow[] }) {
   return (
     <div className="mt-6 flex flex-col gap-4">
       {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-      {rows.length === 0 && <EmptyState compact title="No products yet" />}
-
-      {rows.map((row) => (
-        <div key={row.id} className="rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-medium text-foreground">{row.name}</h3>
-            <span
-              className={`rounded-full px-2 py-0.5 font-mono text-xs ${
-                row.isActive
-                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
-                  : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-              }`}
-            >
-              {row.isActive ? "ACTIVE" : "HIDDEN"}
-            </span>
-            {stockBadge(row.stock)}
-          </div>
-          <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
-            {row.categoryName} · SKU {row.sku} · Current stock {row.stock}
-          </p>
-
-          <form
-            onSubmit={(event) => handleAdjust(event, row.id)}
-            className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[8rem_1fr_auto]"
-          >
-            <label className="flex flex-col gap-1">
-              <span className={label}>Change</span>
-              <input name="delta" type="number" required min="-1000000" max="1000000" step="1" placeholder="+/- units" className={input} />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className={label}>Reason</span>
-              <input name="reason" required minLength={3} maxLength={500} placeholder="e.g. restock shipment INB-2041…" className={input} />
-            </label>
-            <div className="flex items-end gap-2">
-              <button type="submit" disabled={pendingId === row.id || !csrfToken} className={buttonPrimary}>
-                {pendingId === row.id ? "Applying…" : "Apply"}
-              </button>
-              <Link
-                href={`/admin/inventory/${row.id}`}
-                className="font-mono text-sm font-medium text-foreground underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400"
-              >
-                History
-              </Link>
-            </div>
-          </form>
-        </div>
-      ))}
+      {rows.length === 0 ? (
+        <EmptyState compact title="No products yet" />
+      ) : (
+        <AdminTable minWidth="880px">
+          <thead className={tableHeader}>
+            <tr>
+              <th className={tableCell}>Product</th>
+              <th className={tableCell}>Status</th>
+              <th className={`${tableCell} text-right`}>Stock</th>
+              <th className={tableCell}>Adjust</th>
+              <th className={tableCell}>History</th>
+            </tr>
+          </thead>
+          <tbody className={tableBody}>
+            {rows.map((row) => (
+              <tr key={row.id} className={tableRow}>
+                <td className={tableCell}>
+                  <span className="font-medium text-foreground">{row.name}</span>
+                  <span className="block font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    {row.categoryName} · SKU {row.sku}
+                  </span>
+                </td>
+                <td className={tableCell}>
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-mono text-xs ${
+                      row.isActive
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                        : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                    }`}
+                  >
+                    {row.isActive ? "ACTIVE" : "HIDDEN"}
+                  </span>
+                </td>
+                <td className={`${tableCell} text-right`}>
+                  <span className={`font-mono text-sm font-medium text-foreground ${num}`}>{row.stock}</span>
+                  <span className="mt-1 block">{stockBadge(row.stock)}</span>
+                </td>
+                <td className={tableCell}>
+                  <form
+                    onSubmit={(event) => handleAdjust(event, row.id)}
+                    className="flex flex-wrap items-end gap-2"
+                  >
+                    <label className="flex flex-col gap-1">
+                      <span className={label}>Change</span>
+                      <input name="delta" type="number" required min="-1000000" max="1000000" step="1" placeholder="+/- units" className={`${input} w-24`} />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className={label}>Reason</span>
+                      <input name="reason" required minLength={3} maxLength={500} placeholder="e.g. restock shipment INB-2041…" className={`${input} w-48`} />
+                    </label>
+                    <button type="submit" disabled={pendingId === row.id || !csrfToken} className={buttonPrimary}>
+                      {pendingId === row.id ? "Applying…" : "Apply"}
+                    </button>
+                  </form>
+                </td>
+                <td className={tableCell}>
+                  <Link
+                    href={`/admin/inventory/${row.id}`}
+                    className="font-mono text-sm font-medium text-foreground underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400"
+                  >
+                    History
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </AdminTable>
+      )}
     </div>
   );
 }

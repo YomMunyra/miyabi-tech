@@ -3,12 +3,28 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import { listCustomers } from "@/lib/services/admin-customers";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatShortDate } from "@/lib/format";
 import { EmptyState } from "@/components/store/EmptyState";
+import { AdminTable, tableBody, tableCell, tableHeader, tableRow } from "@/components/admin/AdminTable";
+import { num } from "@/components/admin/styles";
 
 export const metadata: Metadata = {
   title: "Customers — Admin",
 };
+
+function roleBadge(role: string) {
+  return (
+    <span
+      className={`mt-1 inline-flex rounded-full px-2 py-0.5 font-mono text-xs font-medium ${
+        role === "ADMIN"
+          ? "bg-steel-700 text-white dark:bg-steel-400 dark:text-steel-950"
+          : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+      }`}
+    >
+      {role === "ADMIN" ? "ADMIN" : "CUSTOMER"}
+    </span>
+  );
+}
 
 export default async function AdminCustomersPage() {
   // Server-side authorization (defense in depth — the proxy already gates
@@ -34,44 +50,36 @@ export default async function AdminCustomersPage() {
           <EmptyState compact title="No customers yet" />
         </div>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-md border border-zinc-200 dark:border-zinc-800">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Joined</th>
-                <th className="px-4 py-3 text-right">Orders</th>
-                <th className="px-4 py-3 text-right">Total spent</th>
+        <AdminTable>
+          <thead className={tableHeader}>
+            <tr>
+              <th className={tableCell}>Customer</th>
+              <th className={`${tableCell} text-right`}>Orders</th>
+              <th className={`${tableCell} text-right`}>Spent</th>
+              <th className={tableCell}>Joined</th>
+            </tr>
+          </thead>
+          <tbody className={tableBody}>
+            {customers.map((customer) => (
+              <tr key={customer.id} className={tableRow}>
+                <td className={tableCell}>
+                  <span className="font-medium text-foreground">{customer.name}</span>
+                  <span className="block font-mono text-xs text-zinc-500 dark:text-zinc-400">{customer.email}</span>
+                  {roleBadge(customer.role)}
+                </td>
+                <td className={`${tableCell} text-right font-mono text-zinc-600 dark:text-zinc-400 ${num}`}>
+                  {customer.orderCount}
+                </td>
+                <td className={`${tableCell} text-right`}>
+                  <span className={`font-mono ${num} font-medium text-foreground`}>{formatPrice(customer.totalSpent)}</span>
+                </td>
+                <td className={`${tableCell} font-mono text-xs text-zinc-500 dark:text-zinc-400`}>
+                  {formatShortDate(customer.createdAt)}
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {customers.map((customer) => (
-                <tr key={customer.id} className="hover:bg-steel-50 dark:hover:bg-zinc-900/40">
-                  <td className="px-4 py-3 font-medium text-foreground">{customer.name}</td>
-                  <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">{customer.email}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex rounded-full px-2 py-0.5 font-mono text-xs font-medium ${
-                        customer.role === "ADMIN"
-                          ? "bg-steel-700 text-white dark:bg-steel-400 dark:text-steel-950"
-                          : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
-                      }`}
-                    >
-                      {customer.role === "ADMIN" ? "ADMIN" : "CUSTOMER"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">
-                    {new Date(customer.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-zinc-600 dark:text-zinc-400">{customer.orderCount}</td>
-                  <td className="px-4 py-3 text-right font-mono font-medium text-foreground">{formatPrice(customer.totalSpent)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </AdminTable>
       )}
     </div>
   );

@@ -6,6 +6,8 @@ import { isPublicAsset } from "@/lib/image";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ShowcaseCard } from "@/components/store/ShowcaseCard";
 import { EmptyState } from "@/components/store/EmptyState";
+import { SectionHeading } from "@/components/store/SectionHeading";
+import { buttonGhost, buttonPrimary, eyebrow, num } from "@/components/store/styles";
 
 export const metadata: Metadata = {
   title: "Miyabi Tech — Gaming & Computer Electronics",
@@ -31,54 +33,59 @@ export default async function HomePage() {
     listProducts({ perPage: 8 }),
   ]);
 
+  // Real catalogue index for the hero — figures are derived from the actual
+  // data already fetched, never invented.
+  const heroIndex = [
+    { value: newArrivals.total, label: "products listed" },
+    { value: featured.length, label: "precision picks" },
+    { value: categories.length, label: "categories" },
+  ];
+
   return (
     <div className="flex-1">
-      <section className="border-b border-steel-200 bg-steel-50 text-zinc-900 dark:border-steel-800 dark:bg-zinc-950 dark:text-zinc-50">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
-          <p className="font-mono text-xs font-medium uppercase tracking-widest text-steel-700 dark:text-steel-400">
-            Miyabi Tech
-          </p>
-          <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-            Gaming & computer electronics, curated.
+      {/* Opening — editorial/catalog introduction. */}
+      <section className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-14 sm:pb-20 sm:pt-24">
+          <p className={eyebrow}>Miyabi Tech · Precision hardware catalog</p>
+          <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-6xl sm:leading-[1.05]">
+            Gaming &amp; computer electronics, curated.
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-zinc-600 sm:text-base dark:text-zinc-300">
+          <p className="mt-6 max-w-xl text-base leading-7 text-zinc-600 dark:text-zinc-300 sm:text-lg sm:leading-8">
             Components, peripherals and gear chosen for student budgets — with
             real stock, real prices and real orders.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/products"
-              className="rounded-md bg-steel-400 px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-steel-950 transition-colors hover:bg-steel-300"
-            >
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link href="/products" className={buttonPrimary}>
               Browse products
             </Link>
-            <Link
-              href="/categories"
-              className="rounded-md border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:border-steel-600 hover:text-steel-600 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-steel-400 dark:hover:text-steel-400"
-            >
+            <Link href="/categories" className={buttonGhost}>
               Shop by category
             </Link>
           </div>
+
+          <ul className="mt-14 flex flex-wrap gap-x-12 gap-y-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+            {heroIndex.map((item) => (
+              <li key={item.label} className="flex items-baseline gap-2">
+                <span className={`${num} font-mono text-2xl font-semibold text-foreground`}>
+                  {item.value}
+                </span>
+                <span className="font-mono text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                  {item.label}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-12">
-        <div className="flex items-end justify-between gap-4 border-b border-zinc-200 pb-3 dark:border-zinc-800">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
-              Featured
-            </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">Precision picks</h2>
-          </div>
-          <Link href="/products" className="font-mono text-sm text-steel-700 underline underline-offset-4 dark:text-steel-400">
-            View all
-          </Link>
-        </div>
+      {/* Precision picks — the merchandising focal point. */}
+      <section className="mx-auto w-full max-w-6xl px-4 pt-16 sm:pt-20">
+        <SectionHeading label="Featured" title="Precision picks" href="/products" />
 
         {featured.length > 0 ? (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((product) => (
-              <ShowcaseCard key={product.id} product={product} />
+            {featured.map((product, index) => (
+              <ShowcaseCard key={product.id} product={product} index={index + 1} />
             ))}
           </div>
         ) : (
@@ -91,18 +98,9 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-12">
-        <div className="flex items-end justify-between gap-4 border-b border-zinc-200 pb-3 dark:border-zinc-800">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
-              Catalog
-            </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">Shop by category</h2>
-          </div>
-          <Link href="/categories" className="font-mono text-sm text-steel-700 underline underline-offset-4 dark:text-steel-400">
-            View all
-          </Link>
-        </div>
+      {/* Shop by category — image-backed discovery cards. */}
+      <section className="mx-auto w-full max-w-6xl px-4 pt-16">
+        <SectionHeading label="Catalog" title="Shop by category" href="/categories" />
 
         {categories.length > 0 ? (
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
@@ -112,7 +110,7 @@ export default async function HomePage() {
                 <Link
                   key={category.id}
                   href={`/categories/${category.slug}`}
-                  className="group overflow-hidden rounded-md border border-zinc-200 bg-white transition-colors hover:border-steel-600 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-steel-400"
+                  className="group overflow-hidden rounded-md border border-zinc-200 bg-white transition-colors duration-200 hover:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-steel-400 dark:focus-visible:outline-steel-400"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-zinc-100 dark:border-zinc-800">
                     {preview && category.previewImageUrl ? (
@@ -129,7 +127,7 @@ export default async function HomePage() {
                     )}
                   </div>
                   <div className="p-4">
-                    <h3 className="font-medium text-foreground">{category.name}</h3>
+                    <h3 className="line-clamp-2 font-medium text-foreground">{category.name}</h3>
                     <p className="mt-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
                       {category.productCount} item{category.productCount === 1 ? "" : "s"}
                     </p>
@@ -145,18 +143,9 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16">
-        <div className="flex items-end justify-between gap-4 border-b border-zinc-200 pb-3 dark:border-zinc-800">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
-              Stock
-            </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">New arrivals</h2>
-          </div>
-          <Link href="/products" className="font-mono text-sm text-steel-700 underline underline-offset-4 dark:text-steel-400">
-            View all
-          </Link>
-        </div>
+      {/* New arrivals — compact catalog cards, distinct from the picks above. */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-20 pt-16">
+        <SectionHeading label="New in" title="New arrivals" href="/products" />
 
         {newArrivals.items.length > 0 ? (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

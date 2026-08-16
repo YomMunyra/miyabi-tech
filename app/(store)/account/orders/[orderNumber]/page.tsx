@@ -6,6 +6,7 @@ import { UnauthorizedError } from "@/lib/errors";
 import { requireUserOrder } from "@/lib/services/checkout";
 import { formatPrice } from "@/lib/format";
 import { StatusBadge } from "@/components/store/StatusBadge";
+import { num } from "@/components/store/styles";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
@@ -96,7 +97,7 @@ export default async function OrderDetailPage({
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">
             Order summary
           </h2>
-          <dl className="mt-3 space-y-2 font-mono text-sm">
+          <dl className={`${num} mt-3 space-y-2 font-mono text-sm`}>
             <div className="flex justify-between gap-4">
               <dt className="text-zinc-500 dark:text-zinc-400">Subtotal</dt>
               <dd className="font-medium text-foreground">{formatPrice(order.subtotal)}</dd>
@@ -122,11 +123,11 @@ export default async function OrderDetailPage({
             <li key={`${item.productId}-${index}`} className="flex items-center justify-between gap-4 px-5 py-4">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">{item.productName}</p>
-                <p className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                <p className={`${num} mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400`}>
                   {item.quantity} × {formatPrice(item.unitPrice)}
                 </p>
               </div>
-              <span className="shrink-0 font-mono text-sm font-semibold text-foreground">{formatPrice(item.lineTotal)}</span>
+              <span className={`${num} shrink-0 font-mono text-sm font-semibold text-foreground`}>{formatPrice(item.lineTotal)}</span>
             </li>
           ))}
         </ul>

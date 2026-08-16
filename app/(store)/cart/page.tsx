@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { getCart } from "@/lib/services/cart";
 import { formatPrice } from "@/lib/format";
 import { CartManager } from "@/components/store/CartManager";
+import { buttonPrimary, eyebrow, num } from "@/components/store/styles";
 
 export const metadata: Metadata = { title: "Your Cart — Miyabi Tech" };
 
@@ -14,15 +15,12 @@ export default async function CartPage() {
   if (cart.items.length === 0) {
     return (
       <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-16 text-center">
-        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">Cart</p>
+        <p className={eyebrow}>Cart</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Your cart is empty</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
           Nothing here yet. Browse the catalog and add something to get started.
         </p>
-        <Link
-          href="/products"
-          className="mt-6 inline-block rounded-md bg-steel-700 px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300"
-        >
+        <Link href="/products" className={`${buttonPrimary} mt-6 inline-flex`}>
           Browse products
         </Link>
       </div>
@@ -32,9 +30,9 @@ export default async function CartPage() {
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
       <div className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
-        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">Cart</p>
+        <p className={eyebrow}>Cart</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Your cart</h1>
-        <p className="mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
+        <p className={`${num} mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400`}>
           {cart.lineCount} {cart.lineCount === 1 ? "item type" : "item types"} · {cart.itemCount}{" "}
           {cart.itemCount === 1 ? "unit" : "units"}
         </p>
@@ -47,7 +45,7 @@ export default async function CartPage() {
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">
             Order summary
           </h2>
-          <dl className="mt-4 space-y-2 font-mono text-sm">
+          <dl className={`${num} mt-4 space-y-2 font-mono text-sm`}>
             <div className="flex justify-between gap-4">
               <dt className="text-zinc-500 dark:text-zinc-400">Subtotal</dt>
               <dd className="font-medium text-foreground">{formatPrice(cart.subtotal)}</dd>
@@ -56,15 +54,18 @@ export default async function CartPage() {
               <dt>Shipping</dt>
               <dd>Calculated at checkout</dd>
             </div>
+            <div className="flex items-baseline justify-between gap-4 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+              <dt className="text-sm text-zinc-500 dark:text-zinc-400">Total</dt>
+              <dd className="text-xl font-semibold text-foreground">{formatPrice(cart.subtotal)}</dd>
+            </div>
+            <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
+              <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">Excludes shipping.</p>
+            </div>
           </dl>
-          <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-            <Link
-              href="/checkout"
-              className="block rounded-md bg-steel-700 px-6 py-3 text-center font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 disabled:opacity-60 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300"
-            >
-              Proceed to checkout
-            </Link>
-          </div>
+
+          <Link href="/checkout" className={`${buttonPrimary} mt-5 block w-full text-center`}>
+            Proceed to checkout
+          </Link>
         </aside>
       </div>
     </div>

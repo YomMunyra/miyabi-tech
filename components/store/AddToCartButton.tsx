@@ -74,7 +74,7 @@ export function AddToCartButton({
   }
 
   const base =
-    "rounded-md px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:outline-steel-400";
+    "w-full rounded-md px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:outline-steel-400";
 
   return (
     <div className="mt-6">

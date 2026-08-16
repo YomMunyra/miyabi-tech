@@ -8,6 +8,9 @@ import { stockStatus } from "@/lib/storefront";
 import { AddToCartButton } from "@/components/store/AddToCartButton";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ProductGallery } from "@/components/store/ProductGallery";
+import { SectionHeading } from "@/components/store/SectionHeading";
+import { StockLabel } from "@/components/store/StockLabel";
+import { eyebrow, fieldLabel, num } from "@/components/store/styles";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -37,6 +40,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+const crumbLink =
+  "text-zinc-500 underline underline-offset-4 transition-colors hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:text-zinc-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
+const crumbSep = "text-zinc-300 dark:text-zinc-700";
+
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
@@ -46,6 +53,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   // isPublicAsset check is node:fs and must stay server-side).
   const images = product.images.filter((image) => isPublicAsset(image.url));
   const status = stockStatus(product.stock);
+  const availability =
+    status === "out"
+      ? "Out of stock"
+      : status === "low"
+        ? `Low — ${product.stock} left`
+        : `In stock (${product.stock})`;
 
   // Related products: same category, newest first, excluding this product.
   const related = (await listProducts({ category: product.category.slug, perPage: 5 })).items
@@ -54,16 +67,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <nav className="font-mono text-sm text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
-        <Link href="/" className="underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
+      <nav className="font-mono text-sm" aria-label="Breadcrumb">
+        <Link href="/" className={crumbLink}>
           Home
         </Link>
-        {" / "}
-        <Link href="/products" className="underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
+        <span className={crumbSep}>{" / "}</span>
+        <Link href="/products" className={crumbLink}>
           Products
         </Link>
-        {" / "}
-        <Link href={`/categories/${product.category.slug}`} className="underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
+        <span className={crumbSep}>{" / "}</span>
+        <Link href={`/categories/${product.category.slug}`} className={crumbLink}>
           {product.category.name}
         </Link>
       </nav>
@@ -79,26 +92,45 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             className="aspect-[4/3] w-full rounded-md border border-zinc-200 object-cover dark:border-zinc-800"
           />
         ) : (
-          <div className="flex aspect-[4/3] w-full items-center justify-center rounded-md border border-zinc-200 bg-steel-50 font-mono text-7xl font-bold text-steel-200 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-700">
+          <div className="flex aspect-[4/3] w-full items-center justify-center rounded-md border border-zinc-200 bg-steel-50 font-mono text-7xl font-bold text-steel-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-700">
             {product.name.charAt(0).toUpperCase()}
           </div>
         )}
 
-        <div>
-          <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
-            {product.category.name}
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{product.name}</h1>
-          <p className="mt-4 font-mono text-2xl font-semibold text-foreground">{formatPrice(product.price)}</p>
+        <div className="min-w-0">
+          <p className={eyebrow}>{product.category.name}</p>
+          <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
+            {product.name}
+          </h1>
 
-          {product.description && (
-            <p className="mt-6 whitespace-pre-line text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-              {product.description}
-            </p>
-          )}
+          {/* Purchase facts: price + availability. */}
+          <dl className="mt-6 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-baseline justify-between gap-4 border-b border-zinc-100 py-4 dark:border-zinc-800">
+              <dt className={fieldLabel}>Price</dt>
+              <dd className={`${num} font-mono text-2xl font-semibold text-foreground`}>
+                {formatPrice(product.price)}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-4">
+              <dt className={fieldLabel}>Availability</dt>
+              <dd>
+                <StockLabel stock={product.stock} />
+              </dd>
+            </div>
+          </dl>
 
           <AddToCartButton productId={product.id} stock={product.stock} />
 
+          {product.description && (
+            <div className="mt-8">
+              <h2 className={fieldLabel}>Description</h2>
+              <p className="mt-2 whitespace-pre-line text-[15px] leading-7 text-zinc-600 dark:text-zinc-400">
+                {product.description}
+              </p>
+            </div>
+          )}
+
+          {/* Specification sheet — real catalog metadata only. */}
           <dl className="mt-8 grid max-w-sm grid-cols-1 gap-2 rounded-md border border-zinc-200 p-4 font-mono text-sm dark:border-zinc-800">
             <div className="flex justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
               <dt className="text-zinc-500 dark:text-zinc-400">REF</dt>
@@ -119,11 +151,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       : "text-emerald-600 dark:text-emerald-400"
                 }`}
               >
-                {status === "out"
-                  ? "Out of stock"
-                  : status === "low"
-                    ? `Low — ${product.stock} left`
-                    : `In stock (${product.stock})`}
+                {availability}
               </dd>
             </div>
           </dl>
@@ -131,24 +159,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </div>
 
       {related.length > 0 && (
-        <section className="mt-12 border-t border-zinc-200 pt-8 dark:border-zinc-800">
-          <div className="flex items-end justify-between gap-4 border-b border-zinc-200 pb-3 dark:border-zinc-800">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
-                Related
-              </p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
-                More in {product.category.name}
-              </h2>
-            </div>
-            <Link
-              href={`/categories/${product.category.slug}`}
-              className="font-mono text-sm text-steel-700 underline underline-offset-4 dark:text-steel-400"
-            >
-              View all
-            </Link>
-          </div>
-
+        <section className="mt-14 border-t border-zinc-200 pt-8 dark:border-zinc-800">
+          <SectionHeading
+            label="Related"
+            title={`More in ${product.category.name}`}
+            href={`/categories/${product.category.slug}`}
+          />
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />

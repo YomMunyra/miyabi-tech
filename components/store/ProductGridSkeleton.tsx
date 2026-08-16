@@ -1,15 +1,18 @@
 // Skeleton placeholder for product-card grids, shown by loading.tsx files
-// while a storefront segment streams in.
+// while a storefront segment streams in. `gap` can be tuned by the caller so
+// the skeleton matches the grid spacing of the page it previews.
 
 export function ProductGridSkeleton({
   count = 6,
   columns = "sm:grid-cols-2 lg:grid-cols-4",
+  gap = "gap-5",
 }: {
   count?: number;
   columns?: string;
+  gap?: string;
 }) {
   return (
-    <div className={`grid gap-5 ${columns}`}>
+    <div className={`grid ${gap} ${columns}`}>
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}

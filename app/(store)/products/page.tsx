@@ -6,17 +6,11 @@ import type { ProductQuery } from "@/lib/validation/catalog";
 import { ProductCard } from "@/components/store/ProductCard";
 import { Pagination } from "@/components/store/Pagination";
 import { EmptyState } from "@/components/store/EmptyState";
+import { buttonPrimary, eyebrow, fieldLabel, input, sectionLink } from "@/components/store/styles";
 
 export const metadata: Metadata = {
   title: "Products — Miyabi Tech",
 };
-
-const input =
-  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400";
-const button =
-  "rounded-md bg-steel-700 px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400";
-const fieldLabel =
-  "font-mono text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -60,10 +54,13 @@ export default async function ProductsPage({
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
       <div className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
-        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">
-          Catalog
-        </p>
+        <p className={eyebrow}>Catalog</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Products</h1>
+        <p className="mt-2 font-mono text-sm text-zinc-500 dark:text-zinc-400">
+          {total} item{total === 1 ? "" : "s"}
+          {params.category ? " in this category" : ""}
+          {params.q ? ` matching “${params.q}”` : ""}.
+        </p>
       </div>
 
       <form method="get" action="/products" className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-3 rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
@@ -110,23 +107,17 @@ export default async function ProductsPage({
         </label>
 
         <div className="flex items-center gap-3">
-          <button type="submit" className={button}>
+          <button type="submit" className={buttonPrimary}>
             Apply
           </button>
-          <Link href="/products" className="font-mono text-sm text-steel-700 underline underline-offset-4 dark:text-steel-400">
+          <Link href="/products" className={sectionLink}>
             Clear
           </Link>
         </div>
       </form>
 
-      <p className="mt-6 font-mono text-sm text-zinc-500 dark:text-zinc-400">
-        {total} item{total === 1 ? "" : "s"}
-        {params.category ? " in this category" : ""}
-        {params.q ? ` matching “${params.q}”` : ""}.
-      </p>
-
       {items.length > 0 ? (
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

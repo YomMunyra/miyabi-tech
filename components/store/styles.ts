@@ -18,6 +18,14 @@ export const sectionLink =
 export const buttonPrimary =
   "rounded-md bg-steel-700 px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400";
 
+// Mono uppercase caption for form fields in the filter strip.
+export const fieldLabel =
+  "font-mono text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+
+// Shared form control (text/number/select). Hairline, paper, steel focus.
+export const input =
+  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400";
+
 export const buttonGhost =
   "rounded-md border border-zinc-300 px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-zinc-700 transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
 

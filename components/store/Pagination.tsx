@@ -1,7 +1,11 @@
 import Link from "next/link";
 
 // Link-based pagination for the product listing. `buildHref` is provided by
-// the page so the current filters/sort are preserved across pages.
+// the page so the current filters/sort are preserved across pages. The active
+// page carries aria-current="page"; Previous/Next keep rel="prev"/"next".
+// Numerals are mono/tabular and the strip wraps on narrow screens so it never
+// overflows the content column.
+
 export function Pagination({
   page,
   totalPages,
@@ -23,27 +27,37 @@ export function Pagination({
   }
 
   const base =
-    "rounded-md border border-zinc-300 px-3 py-1.5 text-sm transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
+    "rounded-md border border-zinc-300 px-3 py-1.5 font-mono text-sm tabular-nums transition-colors hover:border-steel-600 hover:text-steel-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:hover:border-steel-400 dark:hover:text-steel-400 dark:focus-visible:outline-steel-400";
   const current =
-    "rounded-md bg-steel-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:bg-steel-400 dark:text-steel-950 dark:focus-visible:outline-steel-400";
+    "rounded-md border border-steel-700 bg-steel-700 px-3 py-1.5 font-mono text-sm font-semibold tabular-nums text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-steel-400 dark:bg-steel-400 dark:text-steel-950 dark:focus-visible:outline-steel-400";
+  const disabled =
+    "rounded-md border border-zinc-200 px-3 py-1.5 font-mono text-sm text-zinc-300 dark:border-zinc-800 dark:text-zinc-600";
 
   return (
-    <nav className="flex items-center justify-center gap-1.5 py-8" aria-label="Pagination">
+    <nav
+      className="mt-10 flex flex-wrap items-center justify-center gap-1.5 border-t border-zinc-200 pt-6 dark:border-zinc-800"
+      aria-label="Pagination"
+    >
       {page > 1 ? (
         <Link href={buildHref(page - 1)} className={base} rel="prev">
           Previous
         </Link>
       ) : (
-        <span className="px-3 py-1.5 text-sm text-zinc-300 dark:text-zinc-600">Previous</span>
+        <span className={disabled}>Previous</span>
       )}
 
       {pages.map((p, i) =>
         p === "ellipsis" ? (
-          <span key={`e-${i}`} className="px-2 py-1.5 text-sm text-zinc-400">
+          <span key={`e-${i}`} className="px-2 py-1.5 font-mono text-sm tabular-nums text-zinc-400">
             …
           </span>
         ) : (
-          <Link key={p} href={buildHref(p)} className={p === page ? current : base} aria-current={p === page ? "page" : undefined}>
+          <Link
+            key={p}
+            href={buildHref(p)}
+            className={p === page ? current : base}
+            aria-current={p === page ? "page" : undefined}
+          >
             {p}
           </Link>
         ),
@@ -54,7 +68,7 @@ export function Pagination({
           Next
         </Link>
       ) : (
-        <span className="px-3 py-1.5 text-sm text-zinc-300 dark:text-zinc-600">Next</span>
+        <span className={disabled}>Next</span>
       )}
     </nav>
   );

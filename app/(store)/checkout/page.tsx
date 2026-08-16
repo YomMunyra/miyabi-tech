@@ -9,6 +9,7 @@ import { Prisma } from "@/app/generated/prisma/client";
 import { formatPrice } from "@/lib/format";
 import { EmptyState } from "@/components/store/EmptyState";
 import { CheckoutForm } from "./checkout-form";
+import { eyebrow, num } from "@/components/store/styles";
 
 export const metadata: Metadata = { title: "Checkout — Miyabi Tech" };
 
@@ -54,15 +55,18 @@ export default async function CheckoutPage() {
       </nav>
 
       <div className="mt-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
-        <p className="font-mono text-xs uppercase tracking-wide text-steel-700 dark:text-steel-400">Order</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Checkout</h1>
+        <p className={eyebrow}>Checkout</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Complete your order</h1>
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem]">
-        <section aria-labelledby="checkout-form-heading">
-          <h2 id="checkout-form-heading" className="text-lg font-semibold tracking-tight text-foreground">
-            Shipping details
-          </h2>
+        <section aria-labelledby="shipping-heading">
+          <div className="border-b border-zinc-200 pb-3 dark:border-zinc-800">
+            <p className={eyebrow}>Address</p>
+            <h2 id="shipping-heading" className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+              Shipping information
+            </h2>
+          </div>
           <div className="mt-4">
             <CheckoutForm />
           </div>
@@ -73,18 +77,33 @@ export default async function CheckoutPage() {
             Order summary
           </h2>
 
-          <ul className="mt-4 space-y-3 font-mono text-sm">
-            {cart.items.map((line) => (
-              <li key={line.productId} className="flex justify-between gap-4">
-                <span className="min-w-0 text-zinc-600 dark:text-zinc-400">
-                  {line.quantity} × {line.product.name}
-                </span>
-                <span className="shrink-0 font-medium text-foreground">{formatPrice(line.lineTotal)}</span>
-              </li>
-            ))}
-          </ul>
+          <table className={`${num} mt-4 w-full font-mono text-sm`}>
+            <caption className="sr-only">Items in your order</caption>
+            <thead>
+              <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                <th scope="col" className="pb-2 pr-4 font-medium">
+                  Product
+                </th>
+                <th scope="col" className="pb-2 pr-4 text-right font-medium">
+                  Qty
+                </th>
+                <th scope="col" className="pb-2 text-right font-medium">
+                  Total
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              {cart.items.map((line) => (
+                <tr key={line.productId}>
+                  <td className="py-3 pr-4 text-zinc-600 dark:text-zinc-400">{line.product.name}</td>
+                  <td className="py-3 pr-4 text-right text-zinc-600 dark:text-zinc-400">{line.quantity}</td>
+                  <td className="py-3 text-right font-medium text-foreground">{formatPrice(line.lineTotal)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-          <dl className="mt-4 space-y-2 border-t border-zinc-200 pt-4 font-mono text-sm dark:border-zinc-800">
+          <dl className={`${num} mt-4 space-y-2 border-t border-zinc-200 pt-4 font-mono text-sm dark:border-zinc-800`}>
             <div className="flex justify-between gap-4">
               <dt className="text-zinc-500 dark:text-zinc-400">Subtotal</dt>
               <dd className="font-medium text-foreground">{formatPrice(cart.subtotal)}</dd>
@@ -93,7 +112,7 @@ export default async function CheckoutPage() {
               <dt className="text-zinc-500 dark:text-zinc-400">Shipping</dt>
               <dd className="font-medium text-foreground">{formatPrice(SHIPPING_COST)}</dd>
             </div>
-            <div className="flex justify-between gap-4 border-t border-zinc-200 pt-3 text-base dark:border-zinc-800">
+            <div className="flex justify-between gap-4 border-t border-zinc-200 pt-3 dark:border-zinc-800">
               <dt className="font-semibold text-foreground">TOTAL</dt>
               <dd className="font-semibold text-foreground">{formatPrice(total)}</dd>
             </div>

@@ -10,9 +10,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-steel-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-steel-400 dark:focus-visible:outline-steel-400";
+import { fieldLabel, input } from "@/components/store/styles";
 
 export function CheckoutForm() {
   const router = useRouter();
@@ -82,65 +80,61 @@ export function CheckoutForm() {
     }
   }
 
-  const labelClass = "font-mono text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
-
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      <fieldset>
-        <legend className="font-mono text-sm font-semibold uppercase tracking-wide text-foreground">
+      <fieldset className="min-w-0">
+        <legend className="font-mono text-xs font-semibold uppercase tracking-widest text-foreground">
           Shipping address
         </legend>
 
-        <div className="mt-3 flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="recipient" className={labelClass}>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <label htmlFor="recipient" className={fieldLabel}>
               Recipient name
             </label>
-            <input id="recipient" name="recipient" type="text" autoComplete="name" required minLength={2} className={inputClass} />
+            <input id="recipient" name="recipient" type="text" autoComplete="name" required minLength={2} className={input} />
           </div>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="line1" className={labelClass}>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <label htmlFor="line1" className={fieldLabel}>
               Address line 1
             </label>
-            <input id="line1" name="line1" type="text" autoComplete="address-line1" required minLength={3} className={inputClass} />
+            <input id="line1" name="line1" type="text" autoComplete="address-line1" required minLength={3} className={input} />
+          </div>
+
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <label htmlFor="line2" className={fieldLabel}>
+              Address line 2 <span className="text-zinc-400">(optional)</span>
+            </label>
+            <input id="line2" name="line2" type="text" autoComplete="address-line2" className={input} />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="line2" className={labelClass}>
-              Address line 2 <span className="text-zinc-400">(optional)</span>
+            <label htmlFor="city" className={fieldLabel}>
+              City
             </label>
-            <input id="line2" name="line2" type="text" autoComplete="address-line2" className={inputClass} />
+            <input id="city" name="city" type="text" autoComplete="address-level2" required minLength={2} className={input} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="city" className={labelClass}>
-                City
-              </label>
-              <input id="city" name="city" type="text" autoComplete="address-level2" required minLength={2} className={inputClass} />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="postalCode" className={labelClass}>
-                Postal code
-              </label>
-              <input id="postalCode" name="postalCode" type="text" autoComplete="postal-code" required minLength={2} className={inputClass} />
-            </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="postalCode" className={fieldLabel}>
+              Postal code
+            </label>
+            <input id="postalCode" name="postalCode" type="text" autoComplete="postal-code" required minLength={2} className={input} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="country" className={labelClass}>
-                Country
-              </label>
-              <input id="country" name="country" type="text" autoComplete="country-name" required minLength={2} className={inputClass} />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="phone" className={labelClass}>
-                Phone <span className="text-zinc-400">(optional)</span>
-              </label>
-              <input id="phone" name="phone" type="tel" autoComplete="tel" className={inputClass} />
-            </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="country" className={fieldLabel}>
+              Country
+            </label>
+            <input id="country" name="country" type="text" autoComplete="country-name" required minLength={2} className={input} />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="phone" className={fieldLabel}>
+              Phone <span className="text-zinc-400">(optional)</span>
+            </label>
+            <input id="phone" name="phone" type="tel" autoComplete="tel" className={input} />
           </div>
         </div>
       </fieldset>
@@ -154,7 +148,7 @@ export function CheckoutForm() {
       <button
         type="submit"
         disabled={pending || !csrfToken}
-        className="rounded-md bg-steel-700 px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400"
+        className="w-full rounded-md bg-steel-700 px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-steel-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-steel-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:bg-steel-400 dark:text-steel-950 dark:hover:bg-steel-300 dark:focus-visible:outline-steel-400"
       >
         {pending ? "Placing order…" : "Place order"}
       </button>

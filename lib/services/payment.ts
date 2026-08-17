@@ -453,3 +453,56 @@ export async function verifyPayment(
     });
   });
 }
+
+// ---------------------------------------------------------------------------
+// KHQR-D — ownership-scoped payment helpers (thin route handlers over these)
+// ---------------------------------------------------------------------------
+//
+// The customer APIs (app/api/orders/[orderNumber]/payment[/verify]) are thin
+// wrappers: they authenticate with requireUser(), then delegate the actual
+// work here. Every function below re-scopes the order lookup to `userId`, so a
+// customer can never create/read/verify another user's payment — another
+// user's (or a nonexistent) order number surfaces as the same 404. Money and
+// status are always derived server-side from the persisted order/payment; the
+// route handlers never read such fields from the client.
+
+// The current user's payment detail for their own order, or null when the
+// order has no payment yet (the page passes this to PaymentPanel as the
+// initial state; the panel POSTs to the generate endpoint when it is null).
+export async function getUserOrderPayment(
+  userId: number,
+  orderNumber: string,
+  db: PrismaClient = prisma,
+): Promise<PaymentDetail | null> {
+  const order = await db.order.findFirst({ where: { orderNumber, userId }, select: { id: true } });
+  if (!order) return null;
+  return getPaymentByOrder(order.id, db);
+}
+
+// Generates (or reuses) the dynamic KHQR for the CURRENT user's PENDING order.
+// Ownership is enforced before generatePaymentForOrder() runs, so another
+// user's order number is indistinguishable from a nonexistent one (404).
+export async function generatePaymentForUserOrder(
+  userId: number,
+  orderNumber: string,
+  db: PrismaClient = prisma,
+): Promise<PaymentDetail> {
+  const owned = await db.order.findFirst({ where: { orderNumber, userId }, select: { id: true } });
+  if (!owned) throw new NotFoundError("Order not found.");
+  return generatePaymentForOrder(orderNumber, db);
+}
+
+// Verifies the CURRENT user's PENDING order payment. Ownership is enforced
+// before verifyPayment() runs (same 404 for another/missing order). provider,
+// db and clock stay injectable exactly like verifyPayment().
+export async function verifyUserOrderPayment(
+  userId: number,
+  orderNumber: string,
+  provider?: PaymentProvider,
+  db: PrismaClient = prisma,
+  now?: Date,
+): Promise<VerifyPaymentResult> {
+  const owned = await db.order.findFirst({ where: { orderNumber, userId }, select: { id: true } });
+  if (!owned) throw new NotFoundError("Order not found.");
+  return verifyPayment(orderNumber, provider, db, now);
+}

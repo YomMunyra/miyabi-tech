@@ -6,6 +6,8 @@ import { UnauthorizedError } from "@/lib/errors";
 import { requireUserOrder } from "@/lib/services/checkout";
 import { formatPrice } from "@/lib/format";
 import { StatusBadge } from "@/components/store/StatusBadge";
+import { PaymentPanel } from "@/components/store/PaymentPanel";
+import { getUserOrderPayment } from "@/lib/services/payment";
 import { num } from "@/components/store/styles";
 
 function formatDate(iso: string): string {
@@ -42,6 +44,11 @@ export default async function OrderDetailPage({
   const { confirmed } = await searchParams;
   const order = await requireUserOrder(user.id, orderNumber).catch(() => null);
   if (!order) notFound();
+
+  // KHQR-D: customers pay their own still-pending orders. Computed only for
+  // PENDING orders (already-paid/processing/… orders never render the panel);
+  // the getter is ownership-scoped so another customer still 404s.
+  const initialPayment = order.status === "PENDING" ? await getUserOrderPayment(user.id, orderNumber) : null;
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-16">
@@ -132,6 +139,14 @@ export default async function OrderDetailPage({
           ))}
         </ul>
       </section>
+
+      {order.status === "PENDING" && (
+        <PaymentPanel
+          orderNumber={order.orderNumber}
+          total={order.total}
+          initialPayment={initialPayment}
+        />
+      )}
 
       <p className="mt-6 font-mono text-sm">
         <Link href="/account/orders" className="font-medium text-steel-700 underline underline-offset-4 dark:text-steel-400">

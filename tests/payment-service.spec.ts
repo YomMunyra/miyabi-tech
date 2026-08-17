@@ -307,6 +307,50 @@ describe("generatePaymentForOrder (KHQR-B)", () => {
     expect(await testDb.client.payment.count({ where: { orderId: order.id } })).toBe(1);
   });
 
+  it("regenerates a FAILED-status payment in place, resetting it to PENDING", async () => {
+    const user = await seedCustomer();
+    const order = await createTestOrder(user.id, "80.00");
+    const first = await generatePaymentForOrder(order.orderNumber, testDb.client);
+    await testDb.client.payment.update({ where: { orderId: order.id }, data: { status: "FAILED" } });
+
+    const second = await generatePaymentForOrder(order.orderNumber, testDb.client);
+
+    expect(second.id).toBe(first.id);
+    expect(second.status).toBe("PENDING");
+    expect(second.qrMd5).toBeTruthy();
+    expect(second.qrMd5).not.toBe(first.qrMd5);
+    expect(new Date(second.expiresAt!).getTime()).toBeGreaterThan(Date.now());
+    expect(await testDb.client.payment.count({ where: { orderId: order.id } })).toBe(1);
+  });
+
+  it("regenerates an EXPIRED-status payment in place, resetting it to PENDING", async () => {
+    const user = await seedCustomer();
+    const order = await createTestOrder(user.id, "85.00");
+    const first = await generatePaymentForOrder(order.orderNumber, testDb.client);
+    await testDb.client.payment.update({ where: { orderId: order.id }, data: { status: "EXPIRED" } });
+
+    const second = await generatePaymentForOrder(order.orderNumber, testDb.client);
+
+    expect(second.id).toBe(first.id);
+    expect(second.status).toBe("PENDING");
+    expect(second.qrMd5).not.toBe(first.qrMd5);
+    expect(await testDb.client.payment.count({ where: { orderId: order.id } })).toBe(1);
+  });
+
+  it("regenerates a stale payment that has no QR data yet, in place", async () => {
+    const user = await seedCustomer();
+    const order = await createTestOrder(user.id, "90.00");
+    await createPayment(order.id, {}, testDb.client);
+
+    const payment = await generatePaymentForOrder(order.orderNumber, testDb.client);
+
+    expect(payment.status).toBe("PENDING");
+    expect(payment.qrPayload).toBeTruthy();
+    expect(payment.qrMd5).toBeTruthy();
+    expect(payment.expiresAt).toBeTruthy();
+    expect(await testDb.client.payment.count({ where: { orderId: order.id } })).toBe(1);
+  });
+
   it("rejects orders that are not PENDING with 409", async () => {
     for (const status of ["PROCESSING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"] as const) {
       const user = await seedCustomer();

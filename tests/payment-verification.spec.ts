@@ -350,6 +350,45 @@ describe("verifyPayment (KHQR-C)", () => {
     expect(calls).toHaveLength(0);
     expect((await paymentRow(order.id)).status).toBe("PENDING");
   });
+
+  it("is NOT expired exactly at expiresAt — the boundary still consults the provider", async () => {
+    const { order } = await orderWithPayment("29.00");
+    const payment = await paymentRow(order.id);
+    const { provider, calls } = trackingProvider(() => paidTransaction("29.00", "USD", "tx-at-boundary"));
+
+    const result = await verifyPayment(order.orderNumber, provider, testDb.client, new Date(payment.expiresAt!.getTime()));
+
+    expect(result.verified).toBe(true);
+    expect(result.reason).toBe("paid");
+    expect(calls).toHaveLength(1);
+    expect(await orderStatus(order.orderNumber)).toBe("PAID");
+  });
+
+  it("surfaces payment_not_pending without consulting the provider when the Payment row is not PENDING", async () => {
+    const { order } = await orderWithPayment("26.00");
+    await testDb.client.payment.update({ where: { orderId: order.id }, data: { status: "FAILED" } });
+    const { provider, calls } = trackingProvider(() => paidTransaction("26.00", "USD"));
+
+    const result = await verifyPayment(order.orderNumber, provider, testDb.client);
+
+    expect(result.verified).toBe(false);
+    expect(result.reason).toBe("payment_not_pending");
+    expect(calls).toHaveLength(0);
+    expect((await paymentRow(order.id)).status).toBe("FAILED");
+    expect(await orderStatus(order.orderNumber)).toBe("PENDING");
+  });
+
+  it("accepts a provider amount written in a different decimal format when the value matches exactly (30 vs 30.00)", async () => {
+    const { order } = await orderWithPayment("30.00");
+    const { provider } = trackingProvider(() => paidTransaction("30", "USD", "tx-format"));
+
+    const result = await verifyPayment(order.orderNumber, provider, testDb.client);
+
+    expect(result.verified).toBe(true);
+    expect(result.reason).toBe("paid");
+    expect((await paymentRow(order.id)).transactionHash).toBe("tx-format");
+    expect(await orderStatus(order.orderNumber)).toBe("PAID");
+  });
 });
 
 // --- Provider unit behavior (no database) ---------------------------------

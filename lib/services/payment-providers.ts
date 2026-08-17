@@ -146,6 +146,10 @@ function parseBakongTransaction(body: unknown): TransactionResult | null {
   if (amount === null || amount === undefined) {
     throw new ProviderError("Bakong API returned a transaction without an amount.");
   }
+  const amountString = String(amount);
+  if (!/^[0-9]+(?:\.[0-9]+)?$/.test(amountString)) {
+    throw new ProviderError("Bakong API returned a transaction with an invalid amount.");
+  }
   const currency = String(row.currency ?? "").trim().toUpperCase();
   if (currency !== "USD" && currency !== "KHR") {
     throw new ProviderError("Bakong API returned a transaction with an unsupported currency.");
@@ -154,7 +158,7 @@ function parseBakongTransaction(body: unknown): TransactionResult | null {
 
   return {
     hash,
-    amount: String(amount),
+    amount: amountString,
     currency,
     payer: (row.fromAccountName as string) || (row.fromAccountId as string) || null,
     payee: (row.toAccountName as string) || (row.toAccountId as string) || null,

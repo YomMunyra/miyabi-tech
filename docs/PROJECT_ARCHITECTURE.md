@@ -425,7 +425,12 @@ Commands run during this phase (all verified on this machine):
 ## 17. Unknowns / Assumptions
 
 - **Cart for guests:** v1 requires login before adding to cart (registration is quick; avoids a second anonymous-cart system). If guest carts are required later, they can be added via an anonymous session cart keyed to a cookie.
-- **Payments:** no real payment gateway. Checkout simulates *order placement* (real order+inventory behavior persists to SQLite); a "pay" step is documented as out of scope unless required.
+- **Payments:** KHQR payment support was added after Phase 12 (passes KHQR-A–F) — a `Payment` model,
+  dynamic Bakong QR generation, server-side verification via an injected `PaymentProvider`
+  (simulated by default, real Bakong behind `PAYMENT_MODE`), a customer payment panel, and a
+  read-only admin payment panel. Orders still start `PENDING`; verification is the only additional
+  path that moves an order to `PAID`. See the "KHQR payments" section of `README.md`. Real-money
+  settlement against the Bakong network requires genuine credentials and was not exercised here.
 - **Deployment target** unconfirmed (Vercel vs university VM). Architecture is agnostic; migration SQLite→Postgres is a Prisma datasource swap.
 - **First admin account** bootstrap method (seed env) assumed acceptable for a university demo.
 - **Email sending** (order confirmations to real inboxes) assumed out of scope; confirmations are shown in-app and in order history.

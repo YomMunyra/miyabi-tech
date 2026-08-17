@@ -22,11 +22,16 @@
 import { prisma } from "@/lib/prisma";
 import { BakongKHQR, IndividualInfo, khqrData } from "bakong-khqr";
 import { Prisma, PrismaClient } from "@/app/generated/prisma/client";
+import { OrderStatus } from "@/app/generated/prisma/enums";
 import type { PaymentStatus } from "@/app/generated/prisma/enums";
 import { AppError, handleDbError, NotFoundError } from "@/lib/errors";
 import { PAYMENT_CURRENCIES, paymentCreateSchema } from "@/lib/validation/payment";
+import { BakongProvider, SimulatedProvider } from "@/lib/services/payment-providers";
+import type { PaymentProvider, TransactionResult } from "@/lib/services/payment-providers";
+import { allowedTransitions } from "@/lib/services/admin-orders";
 
 export type PaymentCurrency = (typeof PAYMENT_CURRENCIES)[number];
+export type { PaymentProvider, TransactionResult } from "@/lib/services/payment-providers";
 
 // KHQR-B — dynamic QR generation policy.
 //
@@ -40,12 +45,20 @@ export const PAYMENT_QR_TTL_MS = 10 * 60 * 1000;
 const MERCHANT_NAME = "Miyabi Tech";
 const MERCHANT_CITY = "Phnom Penh";
 
-// Placeholder for the future verification-provider boundary. KHQR-C will
-// define the real contract (e.g. a `checkTransaction(qrMd5)` method) and the
-// `SimulatedProvider` / `BakongProvider` implementations. KHQR-A intentionally
-// declares no methods and never instantiates or calls any provider.
-export interface PaymentProvider {
-  readonly name: string;
+// The provider used when verifyPayment() is called without an explicit one:
+//   - PAYMENT_MODE="bakong" → the real Bakong provider (requires the env vars),
+//   - otherwise → the simulated provider that reports "unpaid" for everything,
+//     so a locally-run app can never accidentally mark an order paid.
+function defaultPaymentProvider(): PaymentProvider {
+  if (process.env.PAYMENT_MODE === "bakong") {
+    const token = process.env.BAKONG_API_TOKEN;
+    const baseUrl = process.env.BAKONG_BASE_URL;
+    if (!token || !baseUrl) {
+      throw new AppError("Payment is not configured.", 500);
+    }
+    return new BakongProvider({ token, baseUrl });
+  }
+  return new SimulatedProvider(() => null);
 }
 
 export type PaymentDetail = {
@@ -247,6 +260,196 @@ export async function generatePaymentForOrder(orderNumber: string, db: PrismaCli
           select: paymentSelect,
         }),
       );
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// KHQR-C — payment verification
+// ---------------------------------------------------------------------------
+
+export type VerifyPaymentReason =
+  | "paid" // transitioned this call
+  | "already_paid" // a previous verification already paid this order
+  | "unpaid" // provider reports the transaction was not found
+  | "expired" // QR validity window (Payment.expiresAt) has passed
+  | "order_not_pending" // the order is cancelled/terminal and cannot be paid
+  | "payment_not_pending" // the Payment row is not PENDING and cannot be paid
+  | "amount_mismatch" // provider amount differs from the stored intent
+  | "currency_mismatch" // provider currency differs from the stored intent
+  | "missing_md5" // no QR md5 stored to check against
+  | "provider_error"; // the provider lookup itself failed
+
+export type VerifyPaymentResult = {
+  verified: boolean;
+  reason: VerifyPaymentReason;
+  order: { id: number; orderNumber: string; status: OrderStatus };
+  payment: PaymentDetail | null;
+};
+
+// Verifies a stored dynamic KHQR against the payment provider and — only when
+// the transaction is confirmed — moves the order PENDING → PAID.
+//
+// Flow (persist everywhere except the final transition):
+//   1. order by orderNumber                          → 404 if missing
+//   2. that order's Payment                          → 404 if missing
+//   3. already PAID? → idempotent `already_paid`
+//   4. order must be PENDING (cancelled/terminal reject) + Payment PENDING
+//   5. a stored qrMd5 must exist (safe `missing_md5`, no provider call)
+//   6. the QR must not be past Payment.expiresAt (safe `expired`, no provider
+//      call — the provider is never consulted for an expired QR)
+//   7. ask the provider to check the md5
+//      - null         → `unpaid` (PENDING stays PENDING)
+//      - throw        → `provider_error` (PENDING stays PENDING; never mapped
+//                        to PAID, never surfaced as a payment failure)
+//   8. compare provider currency and amount EXACTLY against the stored intent
+//      (Payment.currency / Payment.amount, which mirrors Order.total). The
+//      amount is compared with Prisma.Decimal — the client never supplies it.
+//   9. write-phase transaction: a FRESH guarded read re-validates state, then
+//      guarded updateMany (`WHERE status = PENDING`) claims the Order
+//      PENDING → PAID transition and the Payment PENDING → PAID transition.
+//      Race-safe: the WHEN clause matches zero rows for the concurrent loser,
+//      so a PAID payment is never paid twice and no row is clobbered.
+//
+// The order transition reuses the shared transition map
+// (`allowedTransitions` from admin-orders) rather than duplicating the rules.
+// updateOrderStatus() itself cannot be composed here because it opens its own
+// nested interactive transaction (unsupported by the SQLite/libsql adapter)
+// and would create an atomicity gap between marking the Payment PAID and the
+// order PAID; the guarded updates inside this single transaction keep the two
+// transitions atomic and race-safe.
+//
+// provider/db/now are fully injectable (PAYMENT_MODE selects the default
+// provider). On success it stores Payment.verifiedAt + the provider's
+// transaction hash; verification never regenerates the QR (KHQR-B concern).
+export async function verifyPayment(
+  orderNumber: string,
+  provider: PaymentProvider = defaultPaymentProvider(),
+  db: PrismaClient = prisma,
+  now: Date = new Date(),
+): Promise<VerifyPaymentResult> {
+  return handleDbError(async () => {
+    const order = await db.order.findUnique({ where: { orderNumber } });
+    if (!order) throw new NotFoundError("Order not found.");
+
+    const payment = await db.payment.findUnique({ where: { orderId: order.id }, select: paymentSelect });
+    if (!payment) throw new NotFoundError("Payment not found for this order.");
+
+    const orderRef = { id: order.id, orderNumber: order.orderNumber, status: order.status };
+
+    // Idempotency: already PAID → done, no provider call, no second transition.
+    if (payment.status === "PAID") {
+      return { verified: true, reason: "already_paid" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+    if (order.status !== "PENDING") {
+      return { verified: false, reason: "order_not_pending" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+    if (payment.status !== "PENDING") {
+      return { verified: false, reason: "payment_not_pending" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+    if (!payment.qrMd5) {
+      return { verified: false, reason: "missing_md5" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+    if (payment.expiresAt && now > payment.expiresAt) {
+      return { verified: false, reason: "expired" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+
+    let transaction: TransactionResult | null;
+    try {
+      transaction = await provider.checkTransactionByMd5(payment.qrMd5);
+    } catch (error) {
+      console.error(`[payment-verify] provider lookup failed for order ${orderNumber}:`, error);
+      return { verified: false, reason: "provider_error" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+    if (!transaction) {
+      return { verified: false, reason: "unpaid" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+    if (transaction.currency !== payment.currency) {
+      return { verified: false, reason: "currency_mismatch" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+    if (!new Prisma.Decimal(transaction.amount).eq(payment.amount)) {
+      return { verified: false, reason: "amount_mismatch" as const, order: orderRef, payment: toPaymentDetail(payment) };
+    }
+
+    // Write-phase: atomic, guarded PENDING → PAID for both rows.
+    return db.$transaction(async (tx) => {
+      const freshOrder = await tx.order.findUnique({ where: { id: order.id } });
+      const freshPayment = await tx.payment.findUnique({ where: { orderId: order.id }, select: paymentSelect });
+      if (!freshOrder || !freshPayment) throw new NotFoundError("Order or payment no longer exists.");
+
+      if (freshPayment.status === "PAID") {
+        return {
+          verified: true,
+          reason: "already_paid" as const,
+          order: { id: freshOrder.id, orderNumber: freshOrder.orderNumber, status: freshOrder.status },
+          payment: toPaymentDetail(freshPayment),
+        };
+      }
+      if (freshOrder.status !== "PENDING" || freshPayment.status !== "PENDING") {
+        return {
+          verified: false,
+          reason: (freshOrder.status === "PENDING" ? "payment_not_pending" : "order_not_pending") as VerifyPaymentReason,
+          order: { id: freshOrder.id, orderNumber: freshOrder.orderNumber, status: freshOrder.status },
+          payment: toPaymentDetail(freshPayment),
+        };
+      }
+
+      if (!allowedTransitions(freshOrder.status).includes(OrderStatus.PAID)) {
+        throw new AppError(`Cannot move this order from ${freshOrder.status} to ${OrderStatus.PAID}.`, 409);
+      }
+
+      // Claim the Order PENDING → PAID transition first (guarded WHEN clause).
+      const orderGate = await tx.order.updateMany({
+        where: { id: freshOrder.id, status: "PENDING" },
+        data: { status: "PAID" },
+      });
+      if (orderGate.count !== 1) {
+        const [current, currentPay] = await Promise.all([
+          tx.order.findUniqueOrThrow({ where: { id: freshOrder.id } }),
+          tx.payment.findUnique({ where: { orderId: freshOrder.id }, select: paymentSelect }),
+        ]);
+        if (current.status === "PAID") {
+          return {
+            verified: true,
+            reason: "already_paid" as const,
+            order: { id: current.id, orderNumber: current.orderNumber, status: current.status },
+            payment: currentPay ? toPaymentDetail(currentPay) : null,
+          };
+        }
+        return {
+          verified: false,
+          reason: "order_not_pending" as const,
+          order: { id: current.id, orderNumber: current.orderNumber, status: current.status },
+          payment: currentPay ? toPaymentDetail(currentPay) : null,
+        };
+      }
+
+      // Claim the Payment PENDING → PAID transition (guarded WHEN clause) and
+      // store the verification proof.
+      const paymentGate = await tx.payment.updateMany({
+        where: { id: freshPayment.id, status: "PENDING" },
+        data: { status: "PAID", verifiedAt: now, transactionHash: transaction.hash },
+      });
+      if (paymentGate.count !== 1) {
+        const [currentPay, current] = await Promise.all([
+          tx.payment.findUniqueOrThrow({ where: { id: freshPayment.id }, select: paymentSelect }),
+          tx.order.findUniqueOrThrow({ where: { id: freshOrder.id } }),
+        ]);
+        return {
+          verified: true,
+          reason: "already_paid" as const,
+          order: { id: current.id, orderNumber: current.orderNumber, status: current.status },
+          payment: toPaymentDetail(currentPay),
+        };
+      }
+
+      const verifiedPayment = await tx.payment.findUniqueOrThrow({ where: { id: freshPayment.id }, select: paymentSelect });
+      return {
+        verified: true,
+        reason: "paid" as const,
+        order: { id: freshOrder.id, orderNumber: freshOrder.orderNumber, status: "PAID" as OrderStatus },
+        payment: toPaymentDetail(verifiedPayment),
+      };
     });
   });
 }

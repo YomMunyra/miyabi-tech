@@ -28,6 +28,17 @@ enum OrderStatus {
   CANCELLED
 }
 
+// Order payment lifecycle (KHQR passes). A Payment is created when a payment
+// is initiated for an order and lives in PENDING until a later verification
+// pass moves it forward — nothing in the app writes these states yet.
+enum PaymentStatus {
+  PENDING
+  PAID
+  EXPIRED
+  FAILED
+  CANCELLED
+}
+
 // ---------------------------------------------------------------------------
 // Users & addresses
 // ---------------------------------------------------------------------------
@@ -172,7 +183,8 @@ model Order {
   userId Int
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  items OrderItem[]
+  items    OrderItem[]
+  payment  Payment?
 
   @@index([userId])
   @@index([status])
@@ -191,6 +203,43 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
+}
+
+// ---------------------------------------------------------------------------
+// Order payment (KHQR-A additive foundation)
+// ---------------------------------------------------------------------------
+//
+// One Payment per Order (orderId is unique). Stores the QR payload/md5 of the
+// latest dynamic KHQR generated for the order, the intended amount and
+// currency, and the payment lifecycle state. The amount mirrors the order's
+// `total` at creation time so a later verification pass can cross-check the
+// provider-reported amount against this immutable intent. Nothing in the app
+// writes this model yet — it is inert until the KHQR-B/C passes.
+
+model Payment {
+  id        Int           @id @default(autoincrement())
+  orderId   Int           @unique
+  // Latest dynamic KHQR payload + md5 generated for this order (KHQR-B fills
+  // these in; null until a QR has been generated).
+  qrPayload String?
+  qrMd5     String?
+  // Intended payment intent — captured from Order.total at creation time.
+  amount    Decimal
+  currency  String        @default("USD")
+  status    PaymentStatus @default(PENDING)
+  // Dynamic QR validity window; null until a QR has been generated.
+  expiresAt  DateTime?
+  // Set by a later verification pass once payment is confirmed; null now.
+  verifiedAt DateTime?
+  // External transaction identifier returned by the payment provider (e.g. the
+  // Bakong transaction hash); null until verification confirms a transaction.
+  transactionHash String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status])
 }
 
 // ---------------------------------------------------------------------------

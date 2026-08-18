@@ -1,6 +1,7 @@
 // Unit tests for the catalog Zod schemas (categories, products, query params).
 
 import { describe, expect, it } from "vitest";
+import { parseProductQuery } from "@/lib/services/products";
 import {
   categorySchema,
   categoryUpdateSchema,
@@ -139,5 +140,96 @@ describe("productQuerySchema", () => {
 
   it("rejects unknown query keys (strict)", () => {
     expect(productQuerySchema.safeParse({ hacker: "1" }).success).toBe(false);
+  });
+
+  it("normalizes blank serialized fields to undefined (native GET form)", () => {
+    const result = productQuerySchema.safeParse({
+      q: "",
+      category: "",
+      minPrice: "",
+      maxPrice: "",
+      sort: "",
+      page: "",
+      perPage: "",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.q).toBeUndefined();
+      expect(result.data.category).toBeUndefined();
+      expect(result.data.minPrice).toBeUndefined();
+      expect(result.data.maxPrice).toBeUndefined();
+      expect(result.data.inStock).toBe(false);
+      expect(result.data.sort).toBe("newest");
+      expect(result.data.page).toBe(1);
+      expect(result.data.perPage).toBe(12);
+    }
+  });
+
+  it("keeps valid non-empty values while blanks are blanked out", () => {
+    const result = productQuerySchema.safeParse({
+      q: "NVIDIA GeForce RTX 5080 16GB",
+      category: "graphics-cards",
+      minPrice: "100",
+      maxPrice: "3000",
+      sort: "price-asc",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.q).toBe("NVIDIA GeForce RTX 5080 16GB");
+      expect(result.data.category).toBe("graphics-cards");
+      expect(result.data.minPrice).toBe(100);
+      expect(result.data.maxPrice).toBe(3000);
+      expect(result.data.sort).toBe("price-asc");
+    }
+  });
+
+  it("still rejects invalid non-empty values (validation not loosened)", () => {
+    expect(productQuerySchema.safeParse({ category: "UPPER" }).success).toBe(false);
+    expect(productQuerySchema.safeParse({ category: "-leading" }).success).toBe(false);
+    expect(productQuerySchema.safeParse({ minPrice: "abc" }).success).toBe(false);
+    expect(productQuerySchema.safeParse({ minPrice: "-5" }).success).toBe(false);
+    expect(productQuerySchema.safeParse({ sort: "popular" }).success).toBe(false);
+    expect(productQuerySchema.safeParse({ perPage: "999" }).success).toBe(false);
+  });
+});
+
+describe("parseProductQuery — form-serialized query survives blank companions", () => {
+  it("keeps the search term when category and prices are blank", () => {
+    const params = parseProductQuery({ q: "rtx", category: "", minPrice: "", maxPrice: "", sort: "newest" });
+    expect(params.q).toBe("rtx");
+    expect(params.category).toBeUndefined();
+    expect(params.minPrice).toBeUndefined();
+    expect(params.maxPrice).toBeUndefined();
+  });
+
+  it("keeps the category when prices are blank", () => {
+    const params = parseProductQuery({ q: "", category: "graphics-cards", minPrice: "", maxPrice: "", sort: "newest" });
+    expect(params.category).toBe("graphics-cards");
+    expect(params.minPrice).toBeUndefined();
+    expect(params.maxPrice).toBeUndefined();
+  });
+
+  it("keeps the price filter when category is blank", () => {
+    const params = parseProductQuery({ q: "", category: "", minPrice: "100", maxPrice: "", sort: "newest" });
+    expect(params.minPrice).toBe(100);
+    expect(params.maxPrice).toBeUndefined();
+    expect(params.category).toBeUndefined();
+  });
+
+  it("keeps a combined valid query with blanks, then falls back only on real invalids", () => {
+    const params = parseProductQuery({
+      q: "RTX",
+      category: "graphics-cards",
+      minPrice: "1000",
+      maxPrice: "2500",
+      inStock: "true",
+      sort: "price-asc",
+    });
+    expect(params.q).toBe("RTX");
+    expect(params.category).toBe("graphics-cards");
+    expect(params.minPrice).toBe(1000);
+    expect(params.maxPrice).toBe(2500);
+    expect(params.inStock).toBe(true);
+    expect(params.sort).toBe("price-asc");
   });
 });

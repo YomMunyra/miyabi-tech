@@ -86,21 +86,36 @@ export const productUpdateSchema = z
   .partial()
   .strict();
 
+// Native GET form submission includes every control, so blank serialized
+// fields (an untouched search box or price field serializes as "") must be
+// normalized to `undefined` BEFORE the field validators run. Otherwise a
+// blank "" would be coerced to 0 (min/max price → a zero-width price range)
+// or fail the category slug regex, rejecting the whole query and dropping
+// every filter. Non-empty values keep their existing validation untouched.
+const blankToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
 // Query parameters for the storefront listing page / listProducts service.
 // Values arrive as strings from the URL, so numeric/boolean fields are coerced.
 export const productQuerySchema = z
   .object({
-    q: z.string().trim().max(100, "Search term is too long.").optional(),
-    category: slug.optional(),
-    minPrice: z.coerce.number().min(0, "Minimum price cannot be negative.").optional(),
-    maxPrice: z.coerce.number().min(0, "Maximum price cannot be negative.").optional(),
+    q: z.preprocess(blankToUndefined, z.string().trim().max(100, "Search term is too long.").optional()),
+    category: z.preprocess(blankToUndefined, slug.optional()),
+    minPrice: z.preprocess(
+      blankToUndefined,
+      z.coerce.number().min(0, "Minimum price cannot be negative.").optional(),
+    ),
+    maxPrice: z.preprocess(
+      blankToUndefined,
+      z.coerce.number().min(0, "Maximum price cannot be negative.").optional(),
+    ),
     inStock: z
       .string()
       .optional()
       .transform((value) => value === "true" || value === "1"),
-    sort: z.enum(["price-asc", "price-desc", "newest", "name"]).default("newest"),
-    page: z.coerce.number().int().min(1).default(1),
-    perPage: z.coerce.number().int().min(1).max(48).default(12),
+    sort: z.preprocess(blankToUndefined, z.enum(["price-asc", "price-desc", "newest", "name"]).default("newest")),
+    page: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).default(1)),
+    perPage: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(48).default(12)),
   })
   .strict();
 

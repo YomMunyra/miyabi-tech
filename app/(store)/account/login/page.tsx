@@ -7,12 +7,24 @@ export const metadata: Metadata = {
   title: "Sign in — Miyabi Tech",
 };
 
+// The `next` query parameter is attacker-controlled and must never send the
+// browser to an external origin after login (open-redirect hardening). Only an
+// internal absolute path (single leading slash, no protocol-relative `//` or
+// backslash form) is passed through to the form; anything else is dropped.
+function safeNext(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  if (!value.startsWith("/")) return undefined;
+  if (value.startsWith("//") || value.startsWith("/\\")) return undefined;
+  return value;
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
+  const redirectTo = safeNext(next);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
@@ -24,7 +36,7 @@ export default async function LoginPage({
         Sign in to manage your account and orders.
       </p>
 
-      <LoginForm next={next} />
+      <LoginForm next={redirectTo} />
 
       <p className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
         No account yet?{" "}

@@ -7,8 +7,8 @@
 // from the URL path, never the request body.
 //
 // Status workflow (docs §11): PENDING → PAID → PROCESSING → SHIPPED →
-// DELIVERED, with CANCELLED reachable from PENDING/PAID/PROCESSING (and from
-// SHIPPED per the documented workflow). updateOrderStatus validates the
+// DELIVERED, with CANCELLED reachable from PENDING/PAID/PROCESSING (SHIPPED
+// and DELIVERED are final). updateOrderStatus validates the
 // transition inside the transaction so a concurrent admin cannot double-move
 // an order; an invalid or redundant move is a 409.
 

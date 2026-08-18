@@ -154,7 +154,7 @@ export function CheckoutForm() {
       </button>
 
       <p className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-        No payment is processed in this demo — placing the order confirms it for shipping.
+        Your order is created as pending — you can pay it with a Bakong KHQR from the order page.
       </p>
     </form>
   );

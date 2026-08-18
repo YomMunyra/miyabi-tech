@@ -19,7 +19,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         {children}
       </div>
       <StoreFooter />
-      <AgentationToolbar />
+      {/* Agentation is a developer annotation/feedback toolbar — it must never
+          ship to the customer storefront, so it is only mounted outside the
+          production build (the production bundle leaves it out entirely). */}
+      {process.env.NODE_ENV !== "production" && <AgentationToolbar />}
     </div>
   );
 }

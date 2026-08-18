@@ -201,14 +201,6 @@ export async function createOrder(userId: number, input: unknown, db: PrismaClie
     }
   }
 
-  // Server-side money math from database prices only.
-  let subtotal = new Prisma.Decimal(0);
-  for (const line of lines) {
-    subtotal = subtotal.plus(line.product.price.mul(line.quantity));
-  }
-  const tax = subtotal.mul(TAX_RATE);
-  const total = subtotal.plus(SHIPPING_COST).plus(tax);
-
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
 
   return handleDbError(async () => {
@@ -235,6 +227,16 @@ export async function createOrder(userId: number, input: unknown, db: PrismaClie
         }
         sold.push({ productId: product.id, name: product.name, price: product.price, quantity: line.quantity });
       }
+
+      // Server-side money math from the in-transaction fresh price reads, so the
+      // order totals always equal the unit prices snapshotted on its items —
+      // even if an admin updates the catalog between the cart read and the write.
+      let subtotal = new Prisma.Decimal(0);
+      for (const item of sold) {
+        subtotal = subtotal.plus(item.price.mul(item.quantity));
+      }
+      const tax = subtotal.mul(TAX_RATE);
+      const total = subtotal.plus(SHIPPING_COST).plus(tax);
 
       // Create the order with a provisional unique number first; the id is
       // needed to build the final human-readable reference.

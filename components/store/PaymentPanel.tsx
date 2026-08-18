@@ -157,7 +157,10 @@ export function PaymentPanel({
   const pending = payment?.status === "PENDING" && status.kind !== "paid" && status.kind !== "error";
   const countdownExpired = expiresAt !== null && now >= expiresAt;
   const showExpired = status.kind === "expired" || (pending && countdownExpired);
-  const shouldPoll = pending && !countdownExpired;
+  // Polling needs the CSRF token too — a verify POST without one is a 403, and
+  // treating that 403 as a terminal error would stop verification forever on a
+  // still-pending order. Wait for the token before the first tick.
+  const shouldPoll = Boolean(csrfToken) && pending && !countdownExpired;
 
   // Updates the visible countdown; flips the presentation to "expired" from
   // inside the tick (never in the effect body) once the window passes. The

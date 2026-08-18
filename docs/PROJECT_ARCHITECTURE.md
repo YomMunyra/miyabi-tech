@@ -425,12 +425,13 @@ Commands run during this phase (all verified on this machine):
 ## 17. Unknowns / Assumptions
 
 - **Cart for guests:** v1 requires login before adding to cart (registration is quick; avoids a second anonymous-cart system). If guest carts are required later, they can be added via an anonymous session cart keyed to a cookie.
-- **Payments:** KHQR payment support was added after Phase 12 (passes KHQR-A–F) — a `Payment` model,
-  dynamic Bakong QR generation, server-side verification via an injected `PaymentProvider`
-  (simulated by default, real Bakong behind `PAYMENT_MODE`), a customer payment panel, and a
-  read-only admin payment panel. Orders still start `PENDING`; verification is the only additional
-  path that moves an order to `PAID`. See the "KHQR payments" section of `README.md`. Real-money
-  settlement against the Bakong network requires genuine credentials and was not exercised here.
+- **Payments:** a future payment integration can reuse the order lifecycle that exists today —
+  orders are created in `PENDING`, and `updateOrderStatus()` (admin console) is the only path
+  that moves an order to `PAID`. An earlier KHQR/Bakong payment prototype (passes KHQR-A–F: a
+  `Payment` model, dynamic QR generation, provider-backed verification and payment UI panels)
+  was fully removed — the `Payment` table, `PaymentStatus` enum, `lib/services/payment*`,
+  payment endpoints/controllers, SDK deps and documentation were deleted. No payment method is
+  currently integrated; `PENDING` orders are confirmed manually by an admin.
 - **Deployment target** unconfirmed (Vercel vs university VM). Architecture is agnostic; migration SQLite→Postgres is a Prisma datasource swap.
 - **First admin account** bootstrap method (seed env) assumed acceptable for a university demo.
 - **Email sending** (order confirmations to real inboxes) assumed out of scope; confirmations are shown in-app and in order history.

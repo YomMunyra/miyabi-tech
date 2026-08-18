@@ -123,23 +123,3 @@ export const registerLimiter = new FixedWindowLimiter({
   windowMs: REGISTER_WINDOW_MS,
   max: REGISTER_MAX_ATTEMPTS,
 });
-
-// KHQR payment endpoints (KHQR-D). Keys are the authenticated user's id (never
-// an IP — the endpoints are session-gated), so each customer gets their own
-// budget. The verify endpoint is the one the panel polls while a payment is
-// pending; the generate endpoint is exercised on panel mount and on "new QR"
-// requests. Both are kept generous enough for normal polling (one check every
-// few seconds) while still capping runaway loops.
-export const PAYMENT_VERIFY_WINDOW_MS = 60 * 1000;
-export const PAYMENT_VERIFY_MAX = 30;
-export const PAYMENT_GENERATE_WINDOW_MS = 10 * 60 * 1000;
-export const PAYMENT_GENERATE_MAX = 20;
-
-export const paymentVerifyLimiter = new FixedWindowLimiter({
-  windowMs: PAYMENT_VERIFY_WINDOW_MS,
-  max: PAYMENT_VERIFY_MAX,
-});
-export const paymentGenerateLimiter = new FixedWindowLimiter({
-  windowMs: PAYMENT_GENERATE_WINDOW_MS,
-  max: PAYMENT_GENERATE_MAX,
-});

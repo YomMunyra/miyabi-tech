@@ -6,8 +6,6 @@ import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/lib/errors";
 import { allowedTransitions, getAdminOrder } from "@/lib/services/admin-orders";
 import { OrderStatusManager } from "@/components/admin/OrderStatusManager";
 import { OrderLifecycle } from "@/components/admin/OrderLifecycle";
-import { PaymentInfoPanel } from "@/components/admin/PaymentInfoPanel";
-import { getPaymentByOrder } from "@/lib/services/payment";
 import { formatPrice, formatShortDateTime } from "@/lib/format";
 import { num } from "@/components/admin/styles";
 import { AdminTable, tableBody, tableCell, tableHeader, tableRow } from "@/components/admin/AdminTable";
@@ -39,12 +37,6 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     }
     throw error;
   }
-
-  // Read-only KHQR payment record for this order (null when the order predates
-  // KHQR or simply has no Payment — the panel renders the empty state). The
-  // Payment is never mutated here and no Payment row is ever created to render
-  // this page.
-  const payment = await getPaymentByOrder(order.id);
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
@@ -91,8 +83,6 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           </p>
         </div>
       </section>
-
-      <PaymentInfoPanel payment={payment} />
 
       <section className="mt-6">
         <h2 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Order items</h2>

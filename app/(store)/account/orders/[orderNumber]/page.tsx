@@ -6,8 +6,6 @@ import { UnauthorizedError } from "@/lib/errors";
 import { requireUserOrder } from "@/lib/services/checkout";
 import { formatPrice } from "@/lib/format";
 import { StatusBadge } from "@/components/store/StatusBadge";
-import { PaymentPanel } from "@/components/store/PaymentPanel";
-import { getUserOrderPayment } from "@/lib/services/payment";
 import { num } from "@/components/store/styles";
 
 function formatDate(iso: string): string {
@@ -45,18 +43,13 @@ export default async function OrderDetailPage({
   const order = await requireUserOrder(user.id, orderNumber).catch(() => null);
   if (!order) notFound();
 
-  // KHQR-D: customers pay their own still-pending orders. Computed only for
-  // PENDING orders (already-paid/processing/… orders never render the panel);
-  // the getter is ownership-scoped so another customer still 404s.
-  const initialPayment = order.status === "PENDING" ? await getUserOrderPayment(user.id, orderNumber) : null;
-
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-16">
       {confirmed === "1" && (
         <div className="mb-6 rounded-md border border-steel-300 bg-steel-50 px-4 py-3 font-mono text-sm text-steel-900 dark:border-steel-800 dark:bg-steel-950 dark:text-steel-300">
           <p className="font-semibold uppercase tracking-wide">Order confirmed</p>
           <p className="mt-1">
-            {order.orderNumber} has been placed — pay it with the Bakong KHQR below to get it into fulfillment.
+            {order.orderNumber} has been placed — track its status here as it moves through fulfillment.
           </p>
         </div>
       )}
@@ -139,14 +132,6 @@ export default async function OrderDetailPage({
           ))}
         </ul>
       </section>
-
-      {order.status === "PENDING" && (
-        <PaymentPanel
-          orderNumber={order.orderNumber}
-          total={order.total}
-          initialPayment={initialPayment}
-        />
-      )}
 
       <p className="mt-6 font-mono text-sm">
         <Link href="/account/orders" className="font-medium text-steel-700 underline underline-offset-4 dark:text-steel-400">

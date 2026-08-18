@@ -114,7 +114,7 @@ export function ImageManager({ productId, images }: { productId: number; images:
 
   return (
     <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-      <h4 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Images</h4>
+      <h3 className="font-mono text-xs font-semibold uppercase tracking-wide text-steel-700 dark:text-steel-400">Images</h3>
       {error && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
       {rows.length === 0 ? (
         <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No images yet.</p>

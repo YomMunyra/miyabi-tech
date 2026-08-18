@@ -30,7 +30,15 @@ export default async function OrdersPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-16">
-      <div className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
+      <nav className="font-mono text-sm text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
+        <Link href="/account" className="underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
+          Account
+        </Link>
+        {" / "}
+        <span aria-current="page" className="text-foreground">Orders</span>
+      </nav>
+
+      <div className="mt-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
         <p className={eyebrow}>Account</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Your orders</h1>
       </div>

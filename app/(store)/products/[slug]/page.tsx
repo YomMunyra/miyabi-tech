@@ -9,7 +9,6 @@ import { AddToCartButton } from "@/components/store/AddToCartButton";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { SectionHeading } from "@/components/store/SectionHeading";
-import { StockLabel } from "@/components/store/StockLabel";
 import { eyebrow, fieldLabel, num } from "@/components/store/styles";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -79,6 +78,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <Link href={`/categories/${product.category.slug}`} className={crumbLink}>
           {product.category.name}
         </Link>
+        <span className={crumbSep}>{" / "}</span>
+        <span aria-current="page" className="text-zinc-500 dark:text-zinc-400">
+          {product.name}
+        </span>
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
@@ -103,18 +106,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             {product.name}
           </h1>
 
-          {/* Purchase facts: price + availability. */}
+          {/* Purchase facts: price. Availability lives in the spec sheet below,
+              both to avoid duplicating the same state on the page and to keep
+              the sheet as the single catalog vocabulary for it. */}
           <dl className="mt-6 border-t border-zinc-200 dark:border-zinc-800">
             <div className="flex items-baseline justify-between gap-4 border-b border-zinc-100 py-4 dark:border-zinc-800">
               <dt className={fieldLabel}>Price</dt>
               <dd className={`${num} font-mono text-2xl font-semibold text-foreground`}>
                 {formatPrice(product.price)}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-4 py-4">
-              <dt className={fieldLabel}>Availability</dt>
-              <dd>
-                <StockLabel stock={product.stock} />
               </dd>
             </div>
           </dl>

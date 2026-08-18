@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import { listInventoryHistory } from "@/lib/services/inventory";
+import { formatShortDateTime } from "@/lib/format";
 import { stockStatus } from "@/lib/storefront";
 
 export const metadata: Metadata = {
@@ -33,14 +34,9 @@ export default async function AdminInventoryHistoryPage({ params }: { params: Pr
     data = await listInventoryHistory(productId).catch(() => null);
   }
 
-  if (!data) {
-    return (
-      <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Inventory history</h1>
-        <p className="mt-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">Product not found.</p>
-      </div>
-    );
-  }
+  // An unknown or malformed product reference renders the standard admin 404
+  // (matching admin order detail) — it is not an unexpected error.
+  if (!data) notFound();
 
   const { product, events } = data;
 
@@ -73,7 +69,7 @@ export default async function AdminInventoryHistoryPage({ params }: { params: Pr
                 <span className="font-mono text-sm text-zinc-700 dark:text-zinc-300">{event.reason}</span>
               </div>
               <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                {new Date(event.createdAt).toLocaleString()} · {event.admin ? event.admin.name : "System"}
+                {formatShortDateTime(event.createdAt)} · {event.admin ? event.admin.name : "System"}
               </div>
             </li>
           ))}

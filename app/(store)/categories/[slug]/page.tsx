@@ -32,7 +32,7 @@ export default async function CategoryDetailPage({ params }: { params: Promise<{
           Categories
         </Link>
         <span className={crumbSep}>{" / "}</span>
-        <span className="text-zinc-500 dark:text-zinc-400">{category.name}</span>
+        <span aria-current="page" className="text-zinc-500 dark:text-zinc-400">{category.name}</span>
       </nav>
 
       <p className={`${eyebrow} mt-6`}>Catalog</p>

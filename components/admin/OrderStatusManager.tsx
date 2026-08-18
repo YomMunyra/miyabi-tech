@@ -83,7 +83,7 @@ export function OrderStatusManager({
       </div>
       {allowed.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs uppercase tracking-wide text-zinc-500">Update status:</span>
+          <span className="font-mono text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Update status:</span>
           {allowed.map((next) => (
             <button key={next} type="button" onClick={() => handleUpdate(next)} disabled={pending || !csrfToken} className={buttonPrimary}>
               {next === "CANCELLED" ? "Cancel order" : `Mark ${next.toLowerCase()}`}

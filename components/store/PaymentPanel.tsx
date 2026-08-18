@@ -254,7 +254,7 @@ export function PaymentPanel({
                 title={`Miyabi Tech KHQR payment for order ${orderNumber}`}
               />
             </div>
-            <p className={`${num} font-mono text-sm ${showExpired ? "text-red-600 dark:text-red-400" : "text-zinc-500 dark:text-zinc-400"}`}>
+            <p role="timer" aria-live="polite" className={`${num} font-mono text-sm ${showExpired ? "text-red-600 dark:text-red-400" : "text-zinc-500 dark:text-zinc-400"}`}>
               {showExpired ? "Expired" : `Expires in ${formatCountdown(msLeft)}`}
             </p>
           </div>

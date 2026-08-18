@@ -56,7 +56,7 @@ export default async function OrderDetailPage({
         <div className="mb-6 rounded-md border border-steel-300 bg-steel-50 px-4 py-3 font-mono text-sm text-steel-900 dark:border-steel-800 dark:bg-steel-950 dark:text-steel-300">
           <p className="font-semibold uppercase tracking-wide">Order confirmed</p>
           <p className="mt-1">
-            {order.orderNumber} has been placed — our team will start preparing it for shipping.
+            {order.orderNumber} has been placed — pay it with the Bakong KHQR below to get it into fulfillment.
           </p>
         </div>
       )}

@@ -28,13 +28,21 @@ export default async function CartPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <div className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <nav className="font-mono text-sm text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
+        <Link href="/" className="underline underline-offset-4 hover:text-steel-700 dark:hover:text-steel-400">
+          Home
+        </Link>
+        {" / "}
+        <span aria-current="page" className="text-foreground">Cart</span>
+      </nav>
+
+      <div className="mt-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
         <p className={eyebrow}>Cart</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Your cart</h1>
         <p className={`${num} mt-1 font-mono text-sm text-zinc-500 dark:text-zinc-400`}>
-          {cart.lineCount} {cart.lineCount === 1 ? "item type" : "item types"} · {cart.itemCount}{" "}
-          {cart.itemCount === 1 ? "unit" : "units"}
+          {cart.itemCount} {cart.itemCount === 1 ? "item" : "items"} from {cart.lineCount}{" "}
+          {cart.lineCount === 1 ? "product" : "products"}
         </p>
       </div>
 
@@ -54,9 +62,9 @@ export default async function CartPage() {
               <dt>Shipping</dt>
               <dd>Calculated at checkout</dd>
             </div>
-            <div className="flex items-baseline justify-between gap-4 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-              <dt className="text-sm text-zinc-500 dark:text-zinc-400">Total</dt>
-              <dd className="text-xl font-semibold text-foreground">{formatPrice(cart.subtotal)}</dd>
+            <div className="flex justify-between gap-4 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+              <dt className="font-semibold text-foreground">TOTAL</dt>
+              <dd className="font-semibold text-foreground">{formatPrice(cart.subtotal)}</dd>
             </div>
             <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
               <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">Excludes shipping.</p>
@@ -68,6 +76,6 @@ export default async function CartPage() {
           </Link>
         </aside>
       </div>
-    </div>
+    </main>
   );
 }

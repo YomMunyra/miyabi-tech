@@ -59,9 +59,7 @@ export function PaymentInfoPanel({ payment }: { payment: PaymentDetail | null })
         )}
       </div>
 
-      {fields.length === 0 ? (
-        <p className="px-4 py-4 font-mono text-sm text-zinc-500 dark:text-zinc-400">No payment record.</p>
-      ) : (
+      {fields.length > 0 && (
         <dl className="grid grid-cols-1 gap-x-8 gap-y-4 px-4 py-4 sm:grid-cols-2">
           {fields.map((field) => (
             <div key={field.label} className="min-w-0">
